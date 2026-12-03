@@ -1,5 +1,5 @@
 ## Ryause
-
+[![Discord](https://invidget.switchblade.xyz/GHGkYucbj5)](https://discord.gg/GHGkYucbj5)
 ---
 
 <div align="center">
