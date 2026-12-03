@@ -1614,26 +1614,26 @@
   "settings": [
    {
     "t": "desc",
-    "name": "Places blocks during knockback to clutch a fall."
+    "name": "Places blocks to catch a fall with the script's aim and placement logic."
    },
    {
     "t": "slider",
-    "name": "Min fall",
+    "name": "Reach",
     "prefix": "",
     "suffix": " blocks",
-    "value": 2.0,
-    "min": 0.0,
-    "max": 5.0,
-    "step": 0.5,
+    "value": 4.5,
+    "min": 0.5,
+    "max": 4.5,
+    "step": 0.1,
     "options": null,
     "labels": null
    },
    {
     "t": "slider",
-    "name": "Delay",
+    "name": "Speed",
     "prefix": "",
-    "suffix": " ms",
-    "value": 0.0,
+    "suffix": "",
+    "value": 8.0,
     "min": 0.0,
     "max": 100.0,
     "step": 1.0,
@@ -1642,20 +1642,44 @@
    },
    {
     "t": "slider",
-    "name": "FOV",
+    "name": "Snapback Speed",
+    "prefix": "",
+    "suffix": "",
+    "value": 12.0,
+    "min": 0.0,
+    "max": 100.0,
+    "step": 1.0,
+    "options": null,
+    "labels": null
+   },
+   {
+    "t": "slider",
+    "name": "Max distance",
+    "prefix": "",
+    "suffix": " blocks",
+    "value": 10.0,
+    "min": 0.0,
+    "max": 20.0,
+    "step": 1.0,
+    "options": null,
+    "labels": null
+   },
+   {
+    "t": "slider",
+    "name": "Rotation Tolerance",
     "prefix": "",
     "suffix": "°",
-    "value": 120.0,
-    "min": 1.0,
-    "max": 360.0,
+    "value": 25.0,
+    "min": 20.0,
+    "max": 100.0,
     "step": 1.0,
     "options": null,
     "labels": null
    },
    {
     "t": "toggle",
-    "name": "Only-Void",
-    "value": false
+    "name": "Simulate future position",
+    "value": true
    }
   ]
  },

@@ -120,7 +120,7 @@ public final class Hooks {
         }
         if ((m = any("Hitbox")) != null) m.onPreUpdateAlways();
         if ((m = any("AntiFireball")) != null) m.onPreUpdateAlways();
-        String[] enabledOrder2 = {"BedAura", "AutoRod", "Long Jump", "InvManager", "WoolWars", "AutoClicker", "AutoRequeue",
+        String[] enabledOrder2 = {"BedAura", "AutoRod", "Long Jump", "InvManager", "WoolWars", "Clutch Test", "AutoClicker", "AutoRequeue",
                 "AutoWho", "Lag Range", "Limbo", "AutoLadder", "Water Bucket", "WTap", "Sprint"};
         for (String name : enabledOrder2) {
             if ((m = on(name)) != null) m.onPreUpdate();
