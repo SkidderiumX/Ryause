@@ -30,7 +30,7 @@ import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Optional;
 
-@Mod(modid = "accountmanager", version = "@VERSION@", clientSideOnly = true, acceptedMinecraftVersions = "1.8.9")
+@Mod(modid = "accountmanager", name = "Account Manager", version = "1.8", clientSideOnly = true, acceptedMinecraftVersions = "1.8.9")
 public class AccountManager {
     private static final Minecraft mc = Minecraft.getMinecraft();
     private static final File file = new File(mc.mcDataDir, "accounts.json");
