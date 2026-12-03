@@ -1,117 +1,124 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  com.google.gson.JsonElement
+ *  com.google.gson.JsonObject
+ */
 package me.ksyz.accountmanager.auth;
 
-/*
- * This file is derived from https://github.com/ksyzov/AccountManager.
- * Originally licensed under the GNU LGPL.
- *
- * This modified version is licensed under the GNU GPL v3.
- */
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.Optional;
+import me.ksyz.accountmanager.auth.AccountType;
+
 public class Account {
-  public static final String TYPE_PREMIUM = "premium";
-  public static final String TYPE_CRACKED = "cracked";
-  public static final String TYPE_COOKIE = "cookie";
+    private String refreshToken;
+    private String accessToken;
+    private String username;
+    private String uuid;
+    private long unban;
+    private AccountType type;
 
-  private String refreshToken;
-  private String accessToken;
-  private String username;
-  private long unban;
-  private String clientId;
-  private String scope;
-  private String type;
+    public Account(String refreshToken, String accessToken, String username, String uuid) {
+        this(refreshToken, accessToken, username, uuid, 0L, AccountType.PREMIUM);
+    }
 
-  public Account(
-      String refreshToken, String accessToken, String username, String clientId, String scope) {
-    this(refreshToken, accessToken, username, 0L, clientId, scope, TYPE_PREMIUM);
-  }
+    public Account(String refreshToken, String accessToken, String username, String uuid, long unban) {
+        this(refreshToken, accessToken, username, uuid, unban, AccountType.PREMIUM);
+    }
 
-  public Account(
-      String refreshToken,
-      String accessToken,
-      String username,
-      long unban,
-      String clientId,
-      String scope) {
-    this(refreshToken, accessToken, username, unban, clientId, scope, TYPE_PREMIUM);
-  }
+    public Account(String refreshToken, String accessToken, String username, String uuid, long unban, AccountType type) {
+        this.refreshToken = refreshToken;
+        this.accessToken = accessToken;
+        this.username = username;
+        this.uuid = uuid;
+        this.unban = unban;
+        this.type = type;
+    }
 
-  public Account(
-      String refreshToken,
-      String accessToken,
-      String username,
-      long unban,
-      String clientId,
-      String scope,
-      String type) {
-    this.accessToken = accessToken;
-    this.refreshToken = refreshToken;
-    this.username = username;
-    this.unban = unban;
-    this.clientId = clientId;
-    this.scope = scope;
-    this.type = type == null || type.isEmpty() ? TYPE_PREMIUM : type;
-  }
+    public Account(String username, String accessToken, String uuid) {
+        this("", accessToken, username, uuid, 0L, AccountType.TOKEN);
+    }
 
-  public static Account cracked(String username) {
-    return new Account("", "", username, 0L, "", "", TYPE_CRACKED);
-  }
+    public String getRefreshToken() {
+        return this.refreshToken;
+    }
 
-  public String getClientId() {
-    return clientId;
-  }
+    public String getAccessToken() {
+        return this.accessToken;
+    }
 
-  public String getScope() {
-    return scope;
-  }
+    public String getUsername() {
+        return this.username;
+    }
 
-  public String getRefreshToken() {
-    return refreshToken;
-  }
+    public String getUuid() {
+        return this.uuid;
+    }
 
-  public String getAccessToken() {
-    return accessToken;
-  }
+    public long getUnban() {
+        return this.unban;
+    }
 
-  public String getUsername() {
-    return username;
-  }
+    public AccountType getType() {
+        return this.type;
+    }
 
-  public long getUnban() {
-    return unban;
-  }
+    public void setRefreshToken(String refreshToken) {
+        this.refreshToken = refreshToken;
+    }
 
-  public String getType() {
-    return type;
-  }
+    public void setAccessToken(String accessToken) {
+        this.accessToken = accessToken;
+    }
 
-  public boolean isCracked() {
-    return TYPE_CRACKED.equals(type);
-  }
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
-  public void setRefreshToken(String refreshToken) {
-    this.refreshToken = refreshToken;
-  }
+    public void setUuid(String uuid) {
+        this.uuid = uuid;
+    }
 
-  public void setAccessToken(String accessToken) {
-    this.accessToken = accessToken;
-  }
+    public void setUnban(long unban) {
+        this.unban = unban;
+    }
 
-  public void setUsername(String username) {
-    this.username = username;
-  }
+    public void setType(AccountType type) {
+        this.type = type;
+    }
 
-  public void setUnban(long unban) {
-    this.unban = unban;
-  }
+    public JsonObject toJson() {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("refreshToken", this.refreshToken);
+        jsonObject.addProperty("accessToken", this.accessToken);
+        jsonObject.addProperty("username", this.username);
+        jsonObject.addProperty("uuid", this.uuid);
+        jsonObject.addProperty("unban", (Number)this.unban);
+        jsonObject.addProperty("type", this.type.toString());
+        return jsonObject;
+    }
 
-  public void setClientId(String clientId) {
-    this.clientId = clientId;
-  }
+    public static Account fromJson(JsonObject jsonObject) {
+        AccountType type = AccountType.PREMIUM;
+        if (jsonObject.has("type")) {
+            try {
+                type = AccountType.valueOf(jsonObject.get("type").getAsString());
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        return new Account(
+                Optional.ofNullable(jsonObject.get("refreshToken")).map(JsonElement::getAsString).orElse(""),
+                Optional.ofNullable(jsonObject.get("accessToken")).map(JsonElement::getAsString).orElse(""),
+                Optional.ofNullable(jsonObject.get("username")).map(JsonElement::getAsString).orElse(""),
+                Optional.ofNullable(jsonObject.get("uuid")).map(JsonElement::getAsString).orElse(""),
+                Optional.ofNullable(jsonObject.get("unban")).map(JsonElement::getAsLong).orElse(0L),
+                type
+        );
+    }
 
-  public void setScope(String scope) {
-    this.scope = scope;
-  }
-
-  public void setType(String type) {
-    this.type = type == null || type.isEmpty() ? TYPE_PREMIUM : type;
-  }
+    public String toString() {
+        return "Account{refreshToken='" + this.refreshToken + '\'' + ", accessToken='" + this.accessToken + '\'' + ", username='" + this.username + '\'' + ", uuid='" + this.uuid + '\'' + ", unban=" + this.unban + ", type=" + (Object)((Object)this.type) + '}';
+    }
 }
