@@ -7,110 +7,55 @@ import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
 import omg.depchaivl.ryause.util.BlockUtils;
 import omg.depchaivl.ryause.util.ItemUtils;
-import omg.depchaivl.ryause.util.KeyUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
-import omg.depchaivl.ryause.util.RotationManager;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockLiquid;
-import net.minecraft.client.settings.KeyBinding;
-import net.minecraft.init.Blocks;
+import omg.depchaivl.ryause.util.RotationUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemSword;
 import net.minecraft.util.BlockPos;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
-import net.minecraftforge.client.event.MouseEvent;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import org.lwjgl.input.Mouse;
+import net.minecraft.util.Vec3i;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
- * Native port of the Clutch script: aim at the closest solid block, place against it while falling, and snap the
- * aim back when the clutch is over.
+ * Native port of Breeze's {@code ModuleAutoClutch} ({@code rip.breeze.client.module.movement}).
+ *
+ * <p>Breeze's source drives everything from its {@code MotionEvent}: it saves the hotbar slot, looks for a solid
+ * block near the player, aims at the face where a clutch block can go, and right-clicks that face. Ryause asks the
+ * active rotation provider for its rotation through {@link #getRotations(float, float)} before the motion packet is
+ * sent, so the same work is done there. {@link #onPreUpdate()} only keeps the slot bookkeeping alive for the ticks
+ * where no rotation is requested.
+ *
+ * <p>{@code BlockTarget} is Breeze's own utility and was not included with the deobfuscated module. The helper at
+ * the bottom of this file reconstructs the calls the module makes ({@code findBlocksAround}, {@code isValid},
+ * {@code getX/Y/Z}, {@code getYOffset()}); it returns replaceable positions around the player, highest first, which
+ * is what the original scoring loop expects from its {@code yOffset < -2.0} break.
  */
 public class ClutchTestModule extends Module {
-    private static final Map<String, Integer> BLOCK_SCORE = new HashMap<String, Integer>();
-    private static final double HW = 0.3;
-    private static final double[][] CORNERS = {{-HW, -HW}, {HW, -HW}, {-HW, HW}, {HW, HW}};
-
-    static {
-        BLOCK_SCORE.put("obsidian", 0);
-        BLOCK_SCORE.put("end_stone", 1);
-        BLOCK_SCORE.put("planks", 2);
-        BLOCK_SCORE.put("log", 2);
-        BLOCK_SCORE.put("log2", 2);
-        BLOCK_SCORE.put("glass", 3);
-        BLOCK_SCORE.put("stained_glass", 3);
-        BLOCK_SCORE.put("hardened_clay", 4);
-        BLOCK_SCORE.put("stained_hardened_clay", 4);
-        BLOCK_SCORE.put("stone", 5);
-        BLOCK_SCORE.put("wool", 5);
-    }
+    /** Breeze's slot-restore delay, in milliseconds. */
+    private static final long RESTORE_DELAY_MS = 100L;
+    /** Breeze uses a fixed 4.5 block ray for the placement check, independent of the Reach setting. */
+    private static final double PLACE_REACH = 4.5;
 
     public static ClutchTestModule instance;
-    public static SliderSetting reach, speed, snapbackSpeed, maxDistance, rotationTolerance;
-    public static ButtonSetting simulateFuture;
+    public static SliderSetting reach;
+    public static ButtonSetting look, safeWalk;
 
-    private float aimYaw, aimPitch;
-    private Vec3 targetHitVec;
-    private EnumFacing targetSide;
-    private BlockPos targetHitBlock;
+    private final TimerUtils timer = new TimerUtils();
 
-    private boolean hasAim, resetting, placing, placeQueued;
-    private boolean slotWasSwapped, autoClickerWasOn;
-
-    private int prevSlot = -1;
-    private int plannedSlot = -1;
-    private int lastPlacedX = -999, lastPlacedY = -999, lastPlacedZ = -999;
-    private int clutchBlocksPlaced;
-
-    private BlockPos placeHitBlock;
-    private EnumFacing placeHitSide;
-    private Vec3 placeHitVec;
-
-    private static final class Candidate {
-        final double score;
-        final BlockPos pos;
-
-        Candidate(double score, BlockPos pos) {
-            this.score = score;
-            this.pos = pos;
-        }
-    }
-
-    private static final class Aim {
-        final Vec3 hitVec;
-        final EnumFacing side;
-        final BlockPos hitBlock;
-        final float yaw;
-        final float pitch;
-
-        Aim(Vec3 hitVec, EnumFacing side, BlockPos hitBlock, float yaw, float pitch) {
-            this.hitVec = hitVec;
-            this.side = side;
-            this.hitBlock = hitBlock;
-            this.yaw = yaw;
-            this.pitch = pitch;
-        }
-    }
-
-    private static final class AimCandidate {
-        final double cost;
-        final float yaw;
-        final float pitch;
-
-        AimCandidate(double cost, float yaw, float pitch) {
-            this.cost = cost;
-            this.yaw = yaw;
-            this.pitch = pitch;
-        }
-    }
+    private BlockTarget currentTarget;
+    private BlockPos startPos;
+    private BlockPos targetPos;
+    private int previousSlot = -1;
+    private boolean slotSwapped;
 
     public ClutchTestModule(int key) {
         super("Clutch Test", Category.player, key);
@@ -120,48 +65,20 @@ public class ClutchTestModule extends Module {
     @Override
     public void link() {
         reach = (SliderSetting) ModuleManager.setting(this, "Reach");
-        speed = (SliderSetting) ModuleManager.setting(this, "Speed");
-        snapbackSpeed = (SliderSetting) ModuleManager.setting(this, "Snapback Speed");
-        maxDistance = (SliderSetting) ModuleManager.setting(this, "Max distance");
-        rotationTolerance = (SliderSetting) ModuleManager.setting(this, "Rotation Tolerance");
-        simulateFuture = (ButtonSetting) ModuleManager.setting(this, "Simulate future position");
+        look = (ButtonSetting) ModuleManager.setting(this, "Look");
+        safeWalk = (ButtonSetting) ModuleManager.setting(this, "SafeWalk");
     }
 
     @Override
     public void onEnable() {
-        this.hasAim = false;
-        this.resetting = false;
-        this.placing = false;
-        this.placeQueued = false;
-        this.slotWasSwapped = false;
-        this.autoClickerWasOn = false;
-        this.prevSlot = -1;
-        this.plannedSlot = -1;
-        this.lastPlacedX = this.lastPlacedY = this.lastPlacedZ = -999;
-        this.clutchBlocksPlaced = 0;
-        this.aimYaw = 0.0f;
-        this.aimPitch = 0.0f;
-        this.targetHitVec = null;
-        this.targetSide = null;
-        this.targetHitBlock = null;
-        this.placeHitBlock = null;
-        this.placeHitSide = null;
-        this.placeHitVec = null;
+        this.reset();
+        this.timer.clear();
     }
 
     @Override
     public void onDisable() {
-        this.placeQueued = false;
-        this.placeHitBlock = null;
-        this.placeHitSide = null;
-        this.placeHitVec = null;
-        this.disablePlacing();
-        this.hasAim = false;
-        this.resetting = false;
-        this.targetHitVec = null;
-        this.targetSide = null;
-        this.targetHitBlock = null;
-        this.plannedSlot = -1;
+        this.forceRestoreSlot();
+        this.reset();
     }
 
     @Override
@@ -169,525 +86,342 @@ public class ClutchTestModule extends Module {
         if (mc.thePlayer == null || mc.theWorld == null) {
             return;
         }
-
-        if (this.placeQueued) {
-            this.placeQueued = false;
-            this.placeNow();
-        }
-
-        if (mc.currentScreen != null || mc.isGamePaused()) {
-            this.clearAim();
-            this.disablePlacing();
-            return;
-        }
-
-        if (mc.thePlayer.onGround) {
-            this.clutchBlocksPlaced = 0;
-        }
-
-        BlockPos below = new BlockPos(
-                MathHelper.floor_double(mc.thePlayer.posX),
-                MathHelper.floor_double(mc.thePlayer.posY) - 1,
-                MathHelper.floor_double(mc.thePlayer.posZ));
-        boolean needsClutch = canPlaceThrough(BlockUtils.getBlock(below));
-
-        if (!needsClutch) {
-            this.disablePlacing();
-            if (mc.thePlayer.onGround && this.hasAim) {
-                this.clearAim();
-            }
-            return;
-        }
-
-        int weakSlot = pickBlockSlot();
-        if (weakSlot == -1) {
-            this.disablePlacing();
-            return;
-        }
-        this.plannedSlot = weakSlot;
-
-        Aim aim = this.clutchAim();
-        if (aim != null) {
-            this.targetHitVec = aim.hitVec;
-            this.targetSide = aim.side;
-            this.targetHitBlock = aim.hitBlock;
-            this.aimYaw = aim.yaw;
-            this.aimPitch = aim.pitch;
-            this.hasAim = true;
-            this.resetting = false;
-        }
-
-        if (this.hasAim && !this.placing) {
-            this.enablePlacing();
-        }
-
-        if (this.placing) {
-            KeyUtils.release(mc.gameSettings.keyBindAttack);
-            KeyUtils.release(mc.gameSettings.keyBindUseItem);
-            this.equipPlannedSlot();
+        if (!canClutch()) {
+            this.restoreSlotWhenDue();
         }
     }
 
     @Override
     public float[] getRotations(float yaw, float pitch) {
-        if (mc.thePlayer == null || mc.theWorld == null) {
+        if (mc.thePlayer == null || mc.theWorld == null || !canClutch()) {
+            this.restoreSlotWhenDue();
             return null;
         }
 
-        if (mc.currentScreen != null || mc.isGamePaused()) {
-            this.disablePlacing();
-            return null;
-        }
+        BlockTarget[] targets = BlockTarget.findBlocksAround(mc.thePlayer, 20, 0.5);
 
-        float serverYaw = RotationManager.lastYaw;
-        float serverPitch = RotationManager.lastPitch;
-
-        if (this.resetting) {
-            this.aimYaw = mc.thePlayer.rotationYaw;
-            this.aimPitch = mc.thePlayer.rotationPitch;
-            float[] sm = this.smoothed(this.aimYaw, this.aimPitch, true, serverYaw, serverPitch);
-            if (Math.abs(sm[0] - this.aimYaw) < 0.5f && Math.abs(sm[1] - this.aimPitch) < 0.5f) {
-                this.resetting = false;
+        // Breeze's guard: when the next target is valid it stops aiming and gives the slot back. The original loop
+        // deliberately looks at targets[1..] because targets[0] is the block the player is already over.
+        boolean blockValid = false;
+        for (int i = 1; i < targets.length; ++i) {
+            BlockTarget target = targets[i];
+            if (blockValid) {
+                this.restoreSlotWhenDue();
                 return null;
             }
-            return sm;
+            blockValid = target.isValid();
         }
 
-        if (!this.hasAim) {
+        if (!this.calculateClutchPosition(targets)) {
+            this.restoreSlotWhenDue();
             return null;
         }
 
-        float[] sm = this.smoothed(this.aimYaw, this.aimPitch, false, serverYaw, serverPitch);
-
-        if (this.placing && this.targetHitVec != null) {
-            MovingObjectPosition hit = PlayerUtils.rayTraceBlocks(reach.getInput(), sm[0], sm[1]);
-            if (hit != null && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK && this.sameHit(hit)) {
-                int blocks = (int) maxDistance.getInput();
-                if (blocks == 0 || this.clutchBlocksPlaced < blocks) {
-                    double tolerance = rotationTolerance.getInput();
-                    if (Math.abs(sm[0] - serverYaw) <= tolerance && Math.abs(sm[1] - serverPitch) <= tolerance) {
-                        this.placeQueued = true;
-                        this.placeHitBlock = hit.getBlockPos();
-                        this.placeHitSide = hit.sideHit;
-                        this.placeHitVec = hit.hitVec;
-                    }
-                }
+        int blockSlot = findBlockSlot();
+        if (blockSlot != -1 && PlayerUtils.currentSlot() != blockSlot) {
+            if (!this.slotSwapped) {
+                this.previousSlot = PlayerUtils.currentSlot();
+                this.slotSwapped = true;
             }
+            PlayerUtils.setSlot(blockSlot, true);
+            this.timer.reset();
         }
 
-        return sm;
-    }
+        if (blockSlot == -1 && this.timer.passed(RESTORE_DELAY_MS)) {
+            this.forceRestoreSlot();
+            return null;
+        }
 
-    @SubscribeEvent
-    public void onMouse(MouseEvent event) {
-        if (this.placing && event.button > -1) {
-            event.setCanceled(true);
-        }
-    }
-
-    private void placeNow() {
-        if (mc.thePlayer == null || mc.theWorld == null) {
-            return;
-        }
-        if (this.placeHitBlock == null || this.placeHitSide == null || this.placeHitVec == null) {
-            return;
-        }
         ItemStack held = mc.thePlayer.getHeldItem();
-        if (held == null) {
-            return;
+        // Breeze refuses to clutch while a sword is in hand so it cannot accidentally attack.
+        if (held != null && held.getItem() instanceof ItemSword) {
+            return null;
         }
-        if (mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, held,
-                this.placeHitBlock, this.placeHitSide, this.placeHitVec)) {
-            if (this.placeHitSide != EnumFacing.UP) {
-                ++this.clutchBlocksPlaced;
+
+        int diffX = this.targetPos.getX() - this.startPos.getX();
+        int diffZ = this.targetPos.getZ() - this.startPos.getZ();
+        Vec3i directionVec = new Vec3i(
+                Math.abs(diffX) >= Math.abs(diffZ) ? -Integer.signum(diffX) : 0,
+                0,
+                Math.abs(diffZ) > Math.abs(diffX) ? -Integer.signum(diffZ) : 0);
+
+        EnumFacing placementFacing = null;
+        for (EnumFacing facing : EnumFacing.values()) {
+            if (facing.getDirectionVec().equals(directionVec)) {
+                placementFacing = facing;
+                break;
             }
-            this.lastPlacedX = this.placeHitBlock.getX();
-            this.lastPlacedY = this.placeHitBlock.getY();
-            this.lastPlacedZ = this.placeHitBlock.getZ();
-            mc.thePlayer.swingItem();
         }
-    }
-
-    private void enablePlacing() {
-        if (this.placing) {
-            return;
-        }
-        this.placing = true;
-        this.slotWasSwapped = false;
-        this.prevSlot = PlayerUtils.currentSlot();
-
-        Module autoClicker = ModuleManager.get("AutoClicker");
-        this.autoClickerWasOn = autoClicker != null && autoClicker.isEnabled();
-        if (this.autoClickerWasOn) {
-            autoClicker.disable();
-        }
-    }
-
-    private void disablePlacing() {
-        if (!this.placing) {
-            return;
+        if (placementFacing == null) {
+            return null;
         }
 
-        if (mc.thePlayer != null && this.slotWasSwapped && this.prevSlot != -1 && this.prevSlot != PlayerUtils.currentSlot()) {
-            PlayerUtils.setSlot(this.prevSlot, true);
+        Vec3 halfVec = new Vec3(0.5 * directionVec.getX(), 0.5 * directionVec.getY(), 0.5 * directionVec.getZ());
+        Vec3 hitVec = new Vec3(this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ())
+                .addVector(0.5, 0.5, 0.5)
+                .add(halfVec);
+
+        float[] rotations = this.rotationsTo(hitVec);
+        // Breeze re-runs the entity variant when the first rotation is less than 45 degrees away. Both helpers
+        // resolve to the same eye-to-point rotation, so keep the branch for parity.
+        if (rotations[0] - yaw < 45.0f) {
+            rotations = this.rotationsToEntity(hitVec);
         }
 
-        this.placing = false;
-        this.slotWasSwapped = false;
-        this.prevSlot = -1;
-        this.plannedSlot = -1;
-
-        if (mc.thePlayer != null && mc.currentScreen == null) {
-            KeyBinding.setKeyBindState(mc.gameSettings.keyBindAttack.getKeyCode(), Mouse.isButtonDown(0));
-            KeyBinding.setKeyBindState(mc.gameSettings.keyBindUseItem.getKeyCode(), Mouse.isButtonDown(1));
+        float[] smoothed = this.smooth(rotations, yaw, pitch);
+        if (look.isToggled()) {
+            mc.thePlayer.rotationYaw = smoothed[0];
+            mc.thePlayer.rotationPitch = smoothed[1];
         }
 
-        if (this.autoClickerWasOn) {
-            Module autoClicker = ModuleManager.get("AutoClicker");
-            if (autoClicker != null && !autoClicker.isEnabled()) {
-                autoClicker.enable();
+        Vec3 eyes = mc.thePlayer.getPositionEyes(1.0f);
+        Vec3 lookVec = RotationUtils.getVectorForRotation(smoothed[0], smoothed[1]);
+        Vec3 endPos = eyes.addVector(lookVec.xCoord * PLACE_REACH, lookVec.yCoord * PLACE_REACH, lookVec.zCoord * PLACE_REACH);
+        MovingObjectPosition mop = mc.theWorld.rayTraceBlocks(eyes, endPos);
+
+        if (mop != null && BlockUtils.samePos(mop.getBlockPos(), this.targetPos) && mop.sideHit == placementFacing) {
+            ItemStack itemStack = mc.thePlayer.getHeldItem();
+            if (itemStack != null && mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld,
+                    itemStack, this.targetPos, placementFacing, hitVec)) {
+                mc.thePlayer.swingItem();
             }
-            this.autoClickerWasOn = false;
         }
+
+        return smoothed;
     }
 
-    private void clearAim() {
-        this.targetHitVec = null;
-        this.targetSide = null;
-        this.targetHitBlock = null;
-        this.lastPlacedX = this.lastPlacedY = this.lastPlacedZ = -999;
-        this.clutchBlocksPlaced = 0;
-        if (this.hasAim) {
-            this.resetting = true;
-        }
-        this.hasAim = false;
-    }
+    /** Breeze's {@code calculateClutchPosition}: score solid anchors around the closest targets. */
+    private boolean calculateClutchPosition(BlockTarget[] targets) {
+        BlockPos bestPos = null;
+        BlockPos bestStartPos = null;
+        BlockTarget bestTarget = null;
+        double minDistance = 0.0;
 
-    private Aim clutchAim() {
-        Vec3 pos = new Vec3(mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ);
-        Vec3 eye = pos.addVector(0.0, (double) mc.thePlayer.getEyeHeight(), 0.0);
-        double reachDistance = reach.getInput();
+        for (BlockTarget target : targets) {
+            if (target.getYOffset() < -2.0) {
+                break;
+            }
 
-        boolean simulate = simulateFuture.isToggled();
-        Vec3 futurePos = simulate ? this.simulateFuturePosition(pos) : pos;
+            BlockPos searchCenter = new BlockPos(target.getX(), target.getY() - 1.25, target.getZ());
 
-        int feetX = MathHelper.floor_double(pos.xCoord);
-        int feetY = MathHelper.floor_double(pos.yCoord);
-        int feetZ = MathHelper.floor_double(pos.zCoord);
-        int minX = feetX - 5, maxX = feetX + 4;
-        int minZ = feetZ - 5, maxZ = feetZ + 4;
-        int maxY = feetY - 1;
-        int minY = feetY - 4;
-
-        List<Candidate> candidates = new ArrayList<Candidate>();
-        for (int y = maxY; y >= minY; --y) {
-            for (int x = minX; x <= maxX; ++x) {
-                for (int z = minZ; z <= maxZ; ++z) {
-                    BlockPos block = new BlockPos(x, y, z);
-                    if (canPlaceThrough(BlockUtils.getBlock(block))) {
+            for (int x = -3; x <= 3; ++x) {
+                for (int z = -3; z <= 3; ++z) {
+                    BlockPos checkPos = searchCenter.add(x, 0, z);
+                    if (!isBlockSolid(checkPos)) {
                         continue;
                     }
 
-                    double currentDistance = distanceToAabb(pos, block);
-                    double futureDistance = distanceToAabb(futurePos, block);
-                    double score = simulate ? currentDistance * 0.3 + futureDistance * 0.7 : currentDistance;
-                    if (x == this.lastPlacedX && y == this.lastPlacedY && z == this.lastPlacedZ) {
-                        score *= 0.95;
+                    double distSq = distanceSq(searchCenter, checkPos);
+                    float[] aim = this.rotationsTo(new Vec3(checkPos.getX() + 0.5, checkPos.getY() + 0.5, checkPos.getZ() + 0.5));
+                    double yawDiff = Math.abs(Math.abs(aim[0]) - Math.abs(mc.thePlayer.rotationYaw));
+                    if (yawDiff > 100.0) {
+                        continue;
                     }
-                    candidates.add(new Candidate(score, block));
+
+                    double weightedDist = distSq * Math.sqrt(Math.abs(target.getYOffset()));
+                    if (bestPos == null || weightedDist < minDistance) {
+                        bestPos = checkPos;
+                        bestStartPos = searchCenter;
+                        minDistance = weightedDist;
+                        bestTarget = target;
+                    }
                 }
             }
         }
 
-        candidates.sort(new Comparator<Candidate>() {
-            @Override
-            public int compare(Candidate a, Candidate b) {
-                return Double.compare(a.score, b.score);
+        if (bestPos != null) {
+            if (bestStartPos.equals(bestPos)) {
+                return false;
             }
-        });
-
-        ItemStack held = mc.thePlayer.inventory.getStackInSlot(this.plannedSlot);
-        if (!BlockUtils.isBlockItem(held)) {
-            return null;
-        }
-
-        for (Candidate candidate : candidates) {
-            boolean underPlayer = isBlockUnderPlayer(candidate.pos, pos);
-            Aim result = this.getBestRotationsToBlock(held, candidate.pos, eye, reachDistance, underPlayer);
-            if (result != null) {
-                return result;
-            }
-        }
-        return null;
-    }
-
-    private Aim getBestRotationsToBlock(ItemStack held, BlockPos block, Vec3 eye, double reachDistance, boolean underPlayer) {
-        final double inset = 0.05;
-        final double step = 0.2;
-        final double jitter = step * 0.1;
-
-        boolean faceSouth = Math.abs(eye.zCoord - (double) (block.getZ() + 1)) < Math.abs(eye.zCoord - (double) block.getZ());
-        boolean faceEast = Math.abs(eye.xCoord - (double) (block.getX() + 1)) < Math.abs(eye.xCoord - (double) block.getX());
-
-        float baseYaw = normYaw(RotationManager.lastYaw);
-        float basePitch = RotationManager.lastPitch;
-        int steps = (int) Math.round(1.0 / step);
-
-        List<AimCandidate> candidates = new ArrayList<AimCandidate>();
-        candidates.add(new AimCandidate(0.0, baseYaw, basePitch));
-
-        for (int r = 0; r <= steps; ++r) {
-            double v = clamp((double) r * step + randomDouble(-jitter, jitter), 0.0, 1.0);
-
-            for (int c = 0; c <= steps; ++c) {
-                double u = clamp((double) c * step + randomDouble(-jitter, jitter), 0.0, 1.0);
-
-                if (underPlayer) {
-                    float[] top = rotationsWrapped(eye,
-                            (double) block.getX() + u,
-                            (double) block.getY() + 1.0 - inset,
-                            (double) block.getZ() + v);
-                    candidates.add(new AimCandidate(aimCost(baseYaw, basePitch, top[0], top[1]), top[0], top[1]));
-                }
-
-                float[] sideZ = rotationsWrapped(eye,
-                        (double) block.getX() + u,
-                        (double) block.getY() + v,
-                        faceSouth ? (double) block.getZ() + 1.0 - inset : (double) block.getZ() + inset);
-                candidates.add(new AimCandidate(aimCost(baseYaw, basePitch, sideZ[0], sideZ[1]), sideZ[0], sideZ[1]));
-
-                float[] sideX = rotationsWrapped(eye,
-                        faceEast ? (double) block.getX() + 1.0 - inset : (double) block.getX() + inset,
-                        (double) block.getY() + v,
-                        (double) block.getZ() + u);
-                candidates.add(new AimCandidate(aimCost(baseYaw, basePitch, sideX[0], sideX[1]), sideX[0], sideX[1]));
-            }
-        }
-
-        candidates.sort(new Comparator<AimCandidate>() {
-            @Override
-            public int compare(AimCandidate a, AimCandidate b) {
-                return Double.compare(a.cost, b.cost);
-            }
-        });
-
-        for (AimCandidate candidate : candidates) {
-            float targetYaw = unwrapYaw(candidate.yaw, RotationManager.lastYaw);
-            float targetPitch = candidate.pitch;
-
-            MovingObjectPosition ray = PlayerUtils.rayTraceBlocks(reachDistance, targetYaw, targetPitch);
-            if (ray == null || ray.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) {
-                continue;
-            }
-
-            EnumFacing face = ray.sideHit;
-            if (face == EnumFacing.DOWN) {
-                continue;
-            }
-            if (face == EnumFacing.UP && !underPlayer) {
-                continue;
-            }
-            if (!BlockUtils.samePos(ray.getBlockPos(), block)) {
-                continue;
-            }
-            if (!BlockUtils.canPlace(ray, held)) {
-                continue;
-            }
-
-            return new Aim(ray.hitVec, face, ray.getBlockPos(), targetYaw, targetPitch);
-        }
-
-        return null;
-    }
-
-    private Vec3 simulateFuturePosition(Vec3 start) {
-        double x = start.xCoord;
-        double y = start.yCoord;
-        double z = start.zCoord;
-        double motionX = mc.thePlayer.motionX;
-        double motionY = mc.thePlayer.motionY;
-        double motionZ = mc.thePlayer.motionZ;
-
-        for (int tick = 0; tick < 20; ++tick) {
-            motionY = (motionY - 0.08) * 0.98;
-            x += motionX;
-            y += motionY;
-            z += motionZ;
-            motionX *= 0.91;
-            motionZ *= 0.91;
-
-            if (y < start.yCoord - 2.0) {
-                break;
-            }
-            if (landedAt(x, y, z)) {
-                break;
-            }
-        }
-
-        return new Vec3(x, y, z);
-    }
-
-    private static boolean landedAt(double x, double y, double z) {
-        if (y < 0.0) {
+            this.startPos = bestStartPos;
+            this.targetPos = bestPos;
+            this.currentTarget = bestTarget;
             return true;
-        }
-        Block block = BlockUtils.getBlock(new BlockPos(x, y - 0.001, z));
-        return block.getMaterial().isSolid();
-    }
-
-    private static boolean isBlockUnderPlayer(BlockPos block, Vec3 pos) {
-        if (block.getY() >= MathHelper.floor_double(pos.yCoord)) {
-            return false;
-        }
-        for (double[] corner : CORNERS) {
-            int x = MathHelper.floor_double(pos.xCoord + corner[0]);
-            int z = MathHelper.floor_double(pos.zCoord + corner[1]);
-            if (block.getX() == x && block.getZ() == z) {
-                return true;
-            }
         }
         return false;
     }
 
-    private static double distanceToAabb(Vec3 pos, BlockPos block) {
-        double minX = block.getX(), maxX = block.getX() + 1.0;
-        double minY = block.getY(), maxY = block.getY() + 1.0;
-        double minZ = block.getZ(), maxZ = block.getZ() + 1.0;
-        double x = clamp(pos.xCoord, minX, maxX);
-        double y = clamp(pos.yCoord, minY, maxY);
-        double z = clamp(pos.zCoord, minZ, maxZ);
-        double dx = pos.xCoord - x;
-        double dy = pos.yCoord - y;
-        double dz = pos.zCoord - z;
-        return dx * dx + dy * dy + dz * dz;
+    /** Breeze's rotation speed: {@code (Reach / 10)^1.5 * 180} degrees per tick. */
+    private float rotationSpeed() {
+        return (float) (Math.pow(reach.getInput() / 10.0, 1.5) * 180.0);
     }
 
-    private boolean sameHit(MovingObjectPosition hit) {
-        if (this.targetHitBlock == null || this.targetSide == null || this.targetHitVec == null) {
-            return false;
-        }
-        if (!BlockUtils.samePos(hit.getBlockPos(), this.targetHitBlock) || hit.sideHit != this.targetSide) {
-            return false;
-        }
-        double dx = hit.hitVec.xCoord - this.targetHitVec.xCoord;
-        double dy = hit.hitVec.yCoord - this.targetHitVec.yCoord;
-        double dz = hit.hitVec.zCoord - this.targetHitVec.zCoord;
-        return dx * dx + dy * dy + dz * dz < 1.0E-9;
-    }
+    private float[] smooth(float[] target, float currentYaw, float currentPitch) {
+        float speed = this.rotationSpeed();
+        float deltaYaw = MathHelper.wrapAngleTo180_float(target[0] - currentYaw);
+        float deltaPitch = target[1] - currentPitch;
 
-    private void equipPlannedSlot() {
-        int current = PlayerUtils.currentSlot();
-        if (this.plannedSlot != -1 && this.plannedSlot != current) {
-            PlayerUtils.setSlot(this.plannedSlot, true);
-            this.slotWasSwapped = true;
-        }
-    }
-
-    private static int pickBlockSlot() {
-        int best = -1;
-        int bestScore = Integer.MIN_VALUE;
-
-        for (int slot = 8; slot >= 0; --slot) {
-            ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
-            if (stack == null || stack.stackSize == 0) {
-                continue;
-            }
-
-            Integer score = BLOCK_SCORE.get(ItemUtils.name(stack));
-            if (score == null) {
-                continue;
-            }
-
-            if (score > bestScore) {
-                bestScore = score;
-                best = slot;
-            }
-        }
-        return best;
-    }
-
-    private float[] smoothed(float targetYaw, float targetPitch, boolean snapback, float serverYaw, float serverPitch) {
-        float currentYaw = serverYaw;
-        float currentPitch = serverPitch;
-
-        float deltaYaw = targetYaw - currentYaw;
-        float deltaPitch = targetPitch - currentPitch;
-
-        if (Math.abs(deltaYaw) < 0.1f) {
-            currentYaw = targetYaw;
-        }
-        if (Math.abs(deltaPitch) < 0.1f) {
-            currentPitch = targetPitch;
-        }
-        if (currentYaw == targetYaw && currentPitch == targetPitch) {
-            return new float[]{currentYaw, currentPitch};
-        }
-
-        float maxStep = (float) (snapback ? snapbackSpeed.getInput() : speed.getInput());
-        float random = 20.0f;
-        if (random > 0.0f) {
-            float factor = 1.0f - (float) randomDouble(0.0, (double) random / 100.0);
-            maxStep *= factor;
-        }
-
-        float totalDelta = Math.abs(deltaYaw) + Math.abs(deltaPitch);
-        if (totalDelta <= maxStep) {
-            currentYaw = targetYaw;
-            currentPitch = targetPitch;
-        } else {
-            float scale = maxStep / totalDelta;
-            currentYaw += deltaYaw * scale;
-            currentPitch += deltaPitch * scale;
-        }
-
-        return new float[]{currentYaw, currentPitch};
-    }
-
-    private static boolean canPlaceThrough(Block block) {
-        return block == Blocks.air || block == Blocks.fire || block instanceof BlockLiquid;
-    }
-
-    private static double aimCost(float baseYaw, float basePitch, float yaw, float pitch) {
-        return Math.abs((double) wrapYawDelta(baseYaw, yaw)) + Math.abs((double) (pitch - basePitch));
-    }
-
-    private static float[] rotationsWrapped(Vec3 eye, double x, double y, double z) {
-        double dx = x - eye.xCoord;
-        double dy = y - eye.yCoord;
-        double dz = z - eye.zCoord;
-        double horizontal = Math.sqrt(dx * dx + dz * dz);
-
-        float yaw = (float) Math.toDegrees(Math.atan2(dz, dx)) - 90.0f;
-        yaw = normYaw(yaw);
-        float pitch = (float) Math.toDegrees(-Math.atan2(dy, horizontal));
+        float yaw = currentYaw + MathHelper.clamp_float(deltaYaw, -speed, speed);
+        float pitch = MathHelper.clamp_float(currentPitch + MathHelper.clamp_float(deltaPitch, -speed, speed), -90.0f, 90.0f);
         return new float[]{yaw, pitch};
     }
 
-    private static float normYaw(float yaw) {
+    private float[] rotationsTo(Vec3 vec) {
+        Vec3 eyes = mc.thePlayer.getPositionEyes(1.0f);
+        double dx = vec.xCoord - eyes.xCoord;
+        double dy = vec.yCoord - eyes.yCoord;
+        double dz = vec.zCoord - eyes.zCoord;
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+
+        float yaw = (float) Math.toDegrees(Math.atan2(dz, dx)) - 90.0f;
         yaw = ((yaw % 360.0f) + 360.0f) % 360.0f;
-        return yaw > 180.0f ? yaw - 360.0f : yaw;
-    }
-
-    private static float wrapYawDelta(float base, float target) {
-        float delta = target - base;
-        while (delta <= -180.0f) {
-            delta += 360.0f;
+        if (yaw > 180.0f) {
+            yaw -= 360.0f;
         }
-        while (delta > 180.0f) {
-            delta -= 360.0f;
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, horizontal));
+        return new float[]{yaw, MathHelper.clamp_float(pitch, -90.0f, 90.0f)};
+    }
+
+    private float[] rotationsToEntity(Vec3 vec) {
+        return this.rotationsTo(vec);
+    }
+
+    /** Breeze checks creative, water/lava, the fall speed, ground and Fly before doing anything. */
+    private static boolean canClutch() {
+        if (mc.thePlayer.capabilities.isCreativeMode || mc.thePlayer.isInWater() || mc.thePlayer.isInLava()) {
+            return false;
         }
-        return delta;
+        if (!(mc.thePlayer.motionY < -2.0) || mc.thePlayer.onGround) {
+            return false;
+        }
+        Module fly = ModuleManager.get("Fly");
+        return fly == null || !fly.isEnabled();
     }
 
-    private static float unwrapYaw(float yaw, float previousYaw) {
-        return previousYaw + ((((yaw - previousYaw + 180.0f) % 360.0f) + 360.0f) % 360.0f - 180.0f);
+    private static int findBlockSlot() {
+        int slot = -1;
+        int most = 0;
+        for (int i = 0; i < 9; ++i) {
+            ItemStack stack = mc.thePlayer.inventory.getStackInSlot(i);
+            if (stack != null && ItemUtils.isScaffoldBlock(stack) && stack.stackSize > most) {
+                most = stack.stackSize;
+                slot = i;
+            }
+        }
+        return slot;
     }
 
-    private static double clamp(double value, double min, double max) {
-        return value < min ? min : (value > max ? max : value);
+    private static boolean isBlockSolid(BlockPos pos) {
+        return !BlockUtils.getBlock(pos).getMaterial().isReplaceable();
     }
 
-    private static double randomDouble(double min, double max) {
-        return min + Math.random() * (max - min);
+    private static double distanceSq(BlockPos a, BlockPos b) {
+        double dx = (double) a.getX() - (double) b.getX();
+        double dy = (double) a.getY() - (double) b.getY();
+        double dz = (double) a.getZ() - (double) b.getZ();
+        return dx * dx + dy * dy + dz * dz;
+    }
+
+    private void restoreSlotWhenDue() {
+        if (this.slotSwapped && this.timer.passed(RESTORE_DELAY_MS)) {
+            this.forceRestoreSlot();
+        }
+    }
+
+    private void forceRestoreSlot() {
+        if (this.slotSwapped) {
+            if (this.previousSlot != -1 && this.previousSlot != PlayerUtils.currentSlot()) {
+                PlayerUtils.setSlot(this.previousSlot, true);
+            }
+            this.slotSwapped = false;
+        }
+        this.previousSlot = -1;
+        this.startPos = null;
+        this.targetPos = null;
+        this.currentTarget = null;
+    }
+
+    private void reset() {
+        this.startPos = null;
+        this.targetPos = null;
+        this.currentTarget = null;
+        this.previousSlot = -1;
+        this.slotSwapped = false;
+    }
+
+    /**
+     * Reconstructed {@code rip.breeze.client.utils.BlockTarget}. Breeze's source only needs four members:
+     * a position, the vertical offset used for scoring and the {@code isValid()} landing check.
+     */
+    private static final class BlockTarget {
+        final BlockPos pos;
+        final double yOffset;
+        final double distanceSq;
+
+        BlockTarget(BlockPos pos, double yOffset, double distanceSq) {
+            this.pos = pos;
+            this.yOffset = yOffset;
+            this.distanceSq = distanceSq;
+        }
+
+        double getYOffset() {
+            return this.yOffset;
+        }
+
+        int getX() {
+            return this.pos.getX();
+        }
+
+        int getY() {
+            return this.pos.getY();
+        }
+
+        int getZ() {
+            return this.pos.getZ();
+        }
+
+        /** True when the player is already arriving on the solid block under this position. */
+        boolean isValid() {
+            if (isBlockSolid(this.pos) || !isBlockSolid(this.pos.down())) {
+                return false;
+            }
+            int playerX = MathHelper.floor_double(mc.thePlayer.posX);
+            int playerY = MathHelper.floor_double(mc.thePlayer.posY);
+            int playerZ = MathHelper.floor_double(mc.thePlayer.posZ);
+            return this.pos.getX() == playerX
+                    && this.pos.getY() == playerY
+                    && this.pos.getZ() == playerZ
+                    && (double) this.pos.getY() + 1.0 >= mc.thePlayer.posY - 0.5;
+        }
+
+        static BlockTarget[] findBlocksAround(EntityPlayer player, int radius, double step) {
+            List<BlockTarget> targets = new ArrayList<BlockTarget>();
+            int playerX = MathHelper.floor_double(player.posX);
+            int playerY = MathHelper.floor_double(player.posY);
+            int playerZ = MathHelper.floor_double(player.posZ);
+
+            // Breeze passes 20, but a placement is only useful within its 4.5 block ray and the anchor search is
+            // three blocks wide, so positions farther than eight blocks away can never be selected.
+            int scanRadius = Math.min(radius, 8);
+            double radiusSq = (double) scanRadius * (double) scanRadius;
+
+            // Breeze's caller breaks once yOffset drops below -2, so only the layers around the feet matter.
+            for (int y = playerY + 2; y >= playerY - 3; --y) {
+                for (int x = playerX - scanRadius; x <= playerX + scanRadius; ++x) {
+                    for (int z = playerZ - scanRadius; z <= playerZ + scanRadius; ++z) {
+                        BlockPos pos = new BlockPos(x, y, z);
+                        if (!BlockUtils.isReplaceable(pos)) {
+                            continue;
+                        }
+                        double dx = (double) x + 0.5 - player.posX;
+                        double dz = (double) z + 0.5 - player.posZ;
+                        double distSq = dx * dx + dz * dz;
+                        if (distSq > radiusSq) {
+                            continue;
+                        }
+                        targets.add(new BlockTarget(pos, ((double) y + step) - player.posY, distSq));
+                    }
+                }
+            }
+
+            Collections.sort(targets, new Comparator<BlockTarget>() {
+                @Override
+                public int compare(BlockTarget a, BlockTarget b) {
+                    int byHeight = Double.compare(b.yOffset, a.yOffset);
+                    return byHeight != 0 ? byHeight : Double.compare(a.distanceSq, b.distanceSq);
+                }
+            });
+            return targets.toArray(new BlockTarget[0]);
+        }
     }
 }
