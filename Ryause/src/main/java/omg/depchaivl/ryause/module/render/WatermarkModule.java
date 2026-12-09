@@ -12,6 +12,7 @@ import omg.depchaivl.ryause.module.setting.SliderSetting;
 import omg.depchaivl.ryause.client.RenderDispatcher;
 import omg.depchaivl.ryause.util.RenderUtils;
 import omg.depchaivl.ryause.util.Theme;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.WorldRenderer;
@@ -42,7 +43,7 @@ public class WatermarkModule extends Module {
     private static int tpsSampleIndex;
     private static int tpsSampleCount;
     private static long lastWorldTime = -1L;
-    private static long lastTimeUpdateAt;
+    private static final TimerUtils timeUpdateTimer = new TimerUtils();
 
     public static int posX = 5, posY = 5;
     public static Theme theme = Theme.DEFAULT;
@@ -145,9 +146,9 @@ public class WatermarkModule extends Module {
     public static synchronized void recordTimeUpdate(S03PacketTimeUpdate packet) {
         long now = System.currentTimeMillis();
         long worldTime = packet.getTotalWorldTime();
-        if (lastWorldTime >= 0L && now > lastTimeUpdateAt && worldTime >= lastWorldTime) {
+        if (lastWorldTime >= 0L && now > timeUpdateTimer.get() && worldTime >= lastWorldTime) {
             tpsTickSamples[tpsSampleIndex] = worldTime - lastWorldTime;
-            tpsTimeSamples[tpsSampleIndex] = now - lastTimeUpdateAt;
+            tpsTimeSamples[tpsSampleIndex] = timeUpdateTimer.elapsed();
             tpsSampleIndex = (tpsSampleIndex + 1) % tpsTickSamples.length;
             tpsSampleCount = Math.min(tpsSampleCount + 1, tpsTickSamples.length);
         } else if (lastWorldTime >= 0L) {
@@ -155,7 +156,7 @@ public class WatermarkModule extends Module {
             tpsSampleIndex = 0;
         }
         lastWorldTime = worldTime;
-        lastTimeUpdateAt = now;
+        timeUpdateTimer.set(now);
     }
 
     private static void append(StringBuilder text, String value) {
@@ -177,7 +178,7 @@ public class WatermarkModule extends Module {
     }
 
     private static synchronized String tpsDisplay() {
-        if (tpsSampleCount == 0 || System.currentTimeMillis() - lastTimeUpdateAt > 3000L) {
+        if (tpsSampleCount == 0 || timeUpdateTimer.passed(3000L)) {
             return "--";
         }
         long ticks = 0L;

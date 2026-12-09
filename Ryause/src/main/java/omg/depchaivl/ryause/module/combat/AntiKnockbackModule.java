@@ -15,6 +15,7 @@ import omg.depchaivl.ryause.util.MathUtils;
 import omg.depchaivl.ryause.util.MoveUtils;
 import omg.depchaivl.ryause.util.PacketUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.init.Items;
 import net.minecraft.network.INetHandler;
@@ -69,9 +70,9 @@ public class AntiKnockbackModule extends Module {
     private static volatile Packet<?> processing;
     private static long boostStage;
     private static long cancelCount;
-    private static long explosionAt;
+    private static final TimerUtils explosionTimer = new TimerUtils();
     private static long fireballStage;
-    private static long fireballAt;
+    private static final TimerUtils fireballTimer = new TimerUtils();
 
     public AntiKnockbackModule(int key) {
         super("AntiKnockback", Category.combat, key);
@@ -115,7 +116,7 @@ public class AntiKnockbackModule extends Module {
     }
 
     private static boolean isOwnVelocity(S12PacketEntityVelocity p) {
-        return p.getEntityID() == mc().thePlayer.getEntityId() && p.getMotionY() != -627 && p.getMotionY() < 4500 && System.currentTimeMillis() != PacketUtils.lastExplosion;
+        return p.getEntityID() == mc().thePlayer.getEntityId() && p.getMotionY() != -627 && p.getMotionY() < 4500 && System.currentTimeMillis() != PacketUtils.explosionTimer.get();
     }
 
     @Override
@@ -294,14 +295,14 @@ public class AntiKnockbackModule extends Module {
     public void onDisable() {
         boostStage = 0L;
         cancelCount = 0L;
-        explosionAt = 0L;
+        explosionTimer.clear();
         resetFireball();
         reset();
     }
 
     private static void resetFireball() {
         fireballStage = 0L;
-        fireballAt = 0L;
+        fireballTimer.clear();
     }
 
     private static boolean anyVelocityDelayed() {
@@ -343,10 +344,10 @@ public class AntiKnockbackModule extends Module {
         if (p.getStack() == null || p.getStack().getItem() != Items.fire_charge) {
             return true;
         }
-        if (ModuleManager.enabled("Long Jump") != null && LongJumpModule.fireballAt > 0L) {
+        if (ModuleManager.enabled("Long Jump") != null && LongJumpModule.fireballTimer.get() > 0L) {
             return true;
         }
-        fireballAt = System.currentTimeMillis();
+        fireballTimer.reset();
         fireballStage = 1L;
         return true;
     }
@@ -359,7 +360,7 @@ public class AntiKnockbackModule extends Module {
             release(true);
         }
         delayTicks.set(n);
-        if (fireballStage > 0L && Math.abs(System.currentTimeMillis() - fireballAt) > 750L) {
+        if (fireballStage > 0L && fireballTimer.passed(750L)) {
             resetFireball();
         }
         if (boostStage > 0L) {
@@ -434,12 +435,12 @@ public class AntiKnockbackModule extends Module {
                 if (ModuleManager.enabled("Long Jump") != null && LongJumpModule.stage == 0) {
                     return true;
                 }
-                if (explosionAt > 0L) {
-                    if (Math.abs(System.currentTimeMillis() - explosionAt) < 10L) {
-                        explosionAt = 0L;
+                if (explosionTimer.get() > 0L) {
+                    if (explosionTimer.within(10L)) {
+                        explosionTimer.clear();
                         return false;
                     }
-                    explosionAt = 0L;
+                    explosionTimer.clear();
                 }
                 if (!mc.thePlayer.onGround) {
                     if (damageBoost.isNotDefault() && (!boostWithLmb.isToggled() || Mouse.isButtonDown(0)) && canBoost()) {
@@ -468,12 +469,12 @@ public class AntiKnockbackModule extends Module {
                 S27PacketExplosion p = (S27PacketExplosion) packet;
                 double d = mc.thePlayer.getDistanceSq(p.getX(), p.getY(), p.getZ());
                 if (fireballStage == 1L && d <= 6.0) {
-                    fireballAt = System.currentTimeMillis();
+                    fireballTimer.reset();
                     fireballStage = 2L;
                     return true;
                 }
                 if (cancelExplosion.isToggled() && d <= 25.0) {
-                    explosionAt = System.currentTimeMillis();
+                    explosionTimer.reset();
                     return false;
                 }
             }

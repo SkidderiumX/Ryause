@@ -523,6 +523,18 @@
   ]
  },
  {
+  "cls": "RBT",
+  "name": "BacktrackTest",
+  "category": "network",
+  "enabled": false,
+  "noToggle": false,
+  "hidden": false,
+  "key": 0,
+  "lite": true,
+  "failed": null,
+  "settings": []
+ },
+ {
   "cls": "R310",
   "name": "Backtrack",
   "category": "network",

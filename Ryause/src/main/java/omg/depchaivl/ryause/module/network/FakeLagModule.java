@@ -2,6 +2,7 @@ package omg.depchaivl.ryause.module.network;
 
 import omg.depchaivl.ryause.util.PacketQueue;
 import omg.depchaivl.ryause.util.PacketUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
 import omg.depchaivl.ryause.client.Chat;
 import omg.depchaivl.ryause.module.Category;
@@ -34,8 +35,8 @@ public class FakeLagModule extends Module {
     private static final Object lock = new Object();
     private static final ArrayDeque<Delayed> queue = new ArrayDeque<>();
     private static volatile long delay;
-    private static volatile long passUntil;
-    private static volatile long lastPulse;
+    private static final TimerUtils passTimer = new TimerUtils();
+    private static final TimerUtils pulseTimer = new TimerUtils();
     private static volatile boolean caughtUp;
     private static Timer timer;
     private static EntityOtherPlayerMP ghost;
@@ -85,11 +86,10 @@ public class FakeLagModule extends Module {
                     return;
                 }
                 if (pulse.isNotDefault()) {
-                    long l = System.currentTimeMillis();
-                    if (lastPulse == 0L) {
-                        lastPulse = l;
-                    } else if (l - lastPulse > (long) (int) pulse.getInput()) {
-                        lastPulse = l;
+                    if (pulseTimer.get() == 0L) {
+                        pulseTimer.reset();
+                    } else if (pulseTimer.elapsed() > (long) (int) pulse.getInput()) {
+                        pulseTimer.reset();
                         release(true);
                         return;
                     }
@@ -103,8 +103,8 @@ public class FakeLagModule extends Module {
     public void onDisable() {
         ghost = null;
         caughtUp = false;
-        passUntil = 0L;
-        lastPulse = 0L;
+        passTimer.clear();
+        pulseTimer.clear();
         if (timer != null) {
             timer.cancel();
             timer.purge();
@@ -206,9 +206,9 @@ public class FakeLagModule extends Module {
             return false;
         }
         long l = System.currentTimeMillis();
-        if (passUntil != 0L) {
-            if (l > passUntil) {
-                passUntil = 0L;
+        if (passTimer.get() != 0L) {
+            if (passTimer.due()) {
+                passTimer.clear();
             } else {
                 return true;
             }

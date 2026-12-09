@@ -2,6 +2,9 @@ package omg.depchaivl.ryause.gui;
 
 import omg.depchaivl.ryause.module.GuiModule;
 import omg.depchaivl.ryause.module.Module;
+import omg.depchaivl.ryause.module.backtracktest.ColorSetting;
+import omg.depchaivl.ryause.module.backtracktest.GroupSetting;
+import omg.depchaivl.ryause.module.backtracktest.RangeSetting;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.DescriptionSetting;
 import omg.depchaivl.ryause.module.setting.Setting;
@@ -45,6 +48,12 @@ public class ModuleComponent extends Component {
                     c = new ButtonComponent(mod, (ButtonSetting) v, this, y);
                 } else if (v instanceof DescriptionSetting) {
                     c = new DescriptionComponent((DescriptionSetting) v, this, y);
+                } else if (v instanceof RangeSetting) {
+                    c = new RangeComponent((RangeSetting) v, this, y);
+                } else if (v instanceof ColorSetting) {
+                    c = new ColorComponent((ColorSetting) v, this, y);
+                } else if (v instanceof GroupSetting) {
+                    c = new GroupComponent((GroupSetting) v, this, y);
                 }
                 if (c == null) continue;
                 y += c.getHeight();
@@ -58,7 +67,11 @@ public class ModuleComponent extends Component {
     private static boolean shown(Component c) {
         Setting s = c instanceof SliderComponent ? ((SliderComponent) c).sliderSetting
                 : c instanceof ButtonComponent ? ((ButtonComponent) c).buttonSetting
-                : c instanceof DescriptionComponent ? ((DescriptionComponent) c).desc : null;
+                : c instanceof DescriptionComponent ? ((DescriptionComponent) c).desc
+                : c instanceof RangeComponent ? ((RangeComponent) c).getSetting()
+                : c instanceof ColorComponent ? ((ColorComponent) c).getSetting()
+                : c instanceof GroupComponent ? ((GroupComponent) c).getSetting()
+                : null;
         return s == null || s.isVisible();
     }
 

@@ -9,6 +9,7 @@ import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
 import omg.depchaivl.ryause.util.RenderUtils;
 import omg.depchaivl.ryause.util.Strings;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -26,7 +27,8 @@ public class FallViewModule extends Module {
     private static double fallFrom;
     private static final StringBuilder sb = new StringBuilder();
     private static String text;
-    private static long shownAt, hiddenAt;
+    private static final TimerUtils shownTimer = new TimerUtils();
+    private static final TimerUtils hiddenTimer = new TimerUtils();
 
     public FallViewModule(int key) {
         super("Fall View", Category.render, key);
@@ -54,10 +56,10 @@ public class FallViewModule extends Module {
         long now = System.currentTimeMillis();
         int a;
         if (shown) {
-            long l = now - shownAt;
+            long l = shownTimer.elapsed();
             a = l < (long) 125 ? (int) ((float) l / (float) 125 * (float) 240) : 240;
         } else {
-            long l = now - hiddenAt;
+            long l = hiddenTimer.elapsed();
             if (l < (long) 125) {
                 a = (int) ((float) 240 - (float) l / (float) 125 * (float) 240);
             } else {
@@ -190,11 +192,11 @@ public class FallViewModule extends Module {
         if (b) {
             if (!shown) {
                 shown = true;
-                shownAt = System.currentTimeMillis();
+                shownTimer.reset();
             }
         } else if (shown) {
             shown = false;
-            hiddenAt = System.currentTimeMillis();
+            hiddenTimer.reset();
         }
     }
 

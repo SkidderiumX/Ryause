@@ -11,6 +11,7 @@ import omg.depchaivl.ryause.util.ItemUtils;
 import omg.depchaivl.ryause.util.PacketUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
 import omg.depchaivl.ryause.util.Strings;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockDoor;
 import net.minecraft.block.BlockSlab;
@@ -68,9 +69,9 @@ public class DebugAcModule extends Module {
     private static final long POST_WINDOW = 30L;
 
     private static long detections;
-    private static long lastPing;
-    private static long lastFlying;
-    private static long lastOther;
+    private static final TimerUtils pingTimer = new TimerUtils();
+    private static final TimerUtils flyingTimer = new TimerUtils();
+    private static final TimerUtils otherTimer = new TimerUtils();
     private static String postPacket;
 
     private static boolean openedInventory, closedWindow, clickedWindow, sentEntityAction, sentChat, stoppedBreak, abortedBreak, startedBreak,
@@ -172,9 +173,9 @@ public class DebugAcModule extends Module {
     private static void flag(String s) {
         Chat.print("&7Detected #&b" + ++detections + " &7(t:&b" + mc.thePlayer.ticksExisted + "&7): &d" + s);
         long now = System.currentTimeMillis();
-        if (shouldPing.isToggled() && Math.abs(now - lastPing) >= 1000L) {
+        if (shouldPing.isToggled() && pingTimer.passed(1000L)) {
             PlayerUtils.ping();
-            lastPing = now;
+            pingTimer.reset();
         }
     }
 
@@ -224,7 +225,7 @@ public class DebugAcModule extends Module {
     }
 
     private static boolean grace() {
-        return mc.thePlayer != null && mc.thePlayer.ticksExisted <= 5 || Math.abs(System.currentTimeMillis() - PacketUtils.lastPosLook) < 300L;
+        return mc.thePlayer != null && mc.thePlayer.ticksExisted <= 5 || PacketUtils.posLookTimer.within(300L);
     }
 
     private static String v(Object o) {
@@ -241,9 +242,9 @@ public class DebugAcModule extends Module {
         }
         if (!(packet instanceof C0FPacketConfirmTransaction || packet instanceof C00PacketKeepAlive || packet instanceof C01PacketPing || packet instanceof FMLProxyPacket)) {
             ++packets;
-            lastOther = System.currentTimeMillis();
+            otherTimer.reset();
             long l;
-            if (!grace() && (l = lastOther - lastFlying) < POST_WINDOW) {
+            if (!grace() && (l = otherTimer.get() - flyingTimer.get()) < POST_WINDOW) {
                 postPacket = "post packet " + v(l) + "ms " + v(packet.getClass().getSimpleName());
             }
         }
@@ -338,7 +339,7 @@ public class DebugAcModule extends Module {
         double oy;
         double oz;
         long now = System.currentTimeMillis();
-        long l = now - lastFlying;
+        long l = flyingTimer.elapsed();
         if (l > 5L) {
             if (postPacket != null) {
                 flag(postPacket);
@@ -346,7 +347,7 @@ public class DebugAcModule extends Module {
         } else if (blink.isToggled() && !grace()) {
             flag("blink " + v(l) + "ms");
         }
-        lastFlying = now;
+        flyingTimer.set(now);
         airC03s = p.isOnGround() ? 0 : ++airC03s;
         if (p.isMoving()) {
             ox = prevX = x;

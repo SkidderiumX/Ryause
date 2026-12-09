@@ -54,9 +54,9 @@ public final class PlayerUtils {
 
     public static boolean attacking;
     public static boolean sendingSlot;
-    public static long lastPearl;
-    public static long lastFireball;
-    public static long lastFireballOnBlock;
+    public static final TimerUtils pearlTimer = new TimerUtils();
+    public static final TimerUtils fireballTimer = new TimerUtils();
+    public static final TimerUtils fireballBlockTimer = new TimerUtils();
     public static long groundTicks;
     public static long airTicks;
     public static int bhopJumpTick;
@@ -107,12 +107,12 @@ public final class PlayerUtils {
                 if (skyWars != null) {
                     skyWars.onPearlThrown(p.getStack());
                 }
-                lastPearl = System.currentTimeMillis();
+                pearlTimer.reset();
             }
             if (item == Items.fire_charge) {
-                lastFireball = System.currentTimeMillis();
+                fireballTimer.reset();
                 if (p.getPlacedBlockDirection() != 255) {
-                    lastFireballOnBlock = lastFireball;
+                    fireballBlockTimer.copyFrom(fireballTimer);
                 }
             }
         }
@@ -752,7 +752,7 @@ public final class PlayerUtils {
                 || killAura != null && killAura.getTarget() != null && ((ButtonSetting) ModuleManager.setting(killAura, "Require mouse down")).isToggled()) {
             return Mouse.isButtonDown(0);
         }
-        return System.currentTimeMillis() - ClickUtils.lastLeftClick < 220L;
+        return !ClickUtils.leftClickTimer.passed(220L);
     }
 
     public static boolean matches(Entity entity, int type) {

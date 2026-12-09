@@ -18,6 +18,7 @@ import omg.depchaivl.ryause.module.world.AntiBotModule;
 import omg.depchaivl.ryause.util.MathUtils;
 import omg.depchaivl.ryause.util.PacketUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.util.Render3D;
 import omg.depchaivl.ryause.util.RenderUtils;
 import omg.depchaivl.ryause.util.RotationUtils;
@@ -75,7 +76,7 @@ public class BacktrackModule extends Module {
     private static volatile Vec3 serverPos;
     public static volatile EntityLivingBase ghost;
     private static volatile Packet<?> processing;
-    private static volatile long lastFlush;
+    private static final TimerUtils flushTimer = new TimerUtils();
     private static double minRange, maxRange, maxRangeSq, scanRangeSq;
 
     public BacktrackModule(int key) {
@@ -114,7 +115,7 @@ public class BacktrackModule extends Module {
         if (FreezeModule.frozen || AntiKnockbackModule.delayUntil.get() != 0L) {
             return false;
         }
-        return !cooldown.isNotDefault() || (double) Math.abs(System.currentTimeMillis() - lastFlush) > cooldown.getInput() * 1000.0 - 20.0;
+        return !cooldown.isNotDefault() || (double) Math.abs(flushTimer.elapsed()) > cooldown.getInput() * 1000.0 - 20.0;
     }
 
     private static void start() {
@@ -198,7 +199,7 @@ public class BacktrackModule extends Module {
         ghost = null;
         target = null;
         tick = 0;
-        lastFlush = System.currentTimeMillis();
+        flushTimer.reset();
     }
 
     private static boolean targetValid() {

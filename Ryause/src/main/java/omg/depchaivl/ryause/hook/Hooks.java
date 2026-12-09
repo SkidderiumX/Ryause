@@ -369,6 +369,12 @@ public final class Hooks {
         return killAura != null && killAura.isFakeBlocking() || autoBlock != null && autoBlock.isFakeBlocking();
     }
 
+    public static void onAttack(Entity target) {
+        if (omg.depchaivl.ryause.module.backtracktest.BacktrackTestModule.instance != null) {
+            omg.depchaivl.ryause.module.backtracktest.BacktrackTestModule.instance.onAttack(mc.thePlayer, target);
+        }
+    }
+
     public static void onAttackSlowdown(Entity target) {
         Module m;
         if ((m = on("Reduce")) != null) {
@@ -667,10 +673,26 @@ public final class Hooks {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onReceive(Packet packet, INetHandler handler) {
-        if (ModuleManager.enabled("View Packets") != null && ViewPacketsModule.received.isToggled()) {
-            ViewPacketsModule.onReceived(packet);
+        receive(packet, handler, false);
+    }
+
+    /**
+     * Re-delivers a packet that a module held earlier. Unlike {@link #onReceive}, the packet is not tracked again and
+     * BacktrackTest is skipped so a replay cannot be held a second time.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void onReceiveReplay(Packet packet, INetHandler handler) {
+        receive(packet, handler, true);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void receive(Packet packet, INetHandler handler, boolean replay) {
+        if (!replay) {
+            if (ModuleManager.enabled("View Packets") != null && ViewPacketsModule.received.isToggled()) {
+                ViewPacketsModule.onReceived(packet);
+            }
+            PacketUtils.trackReceived(packet);
         }
-        PacketUtils.trackReceived(packet);
         Module m;
         // Simple Utils Stasis listens at NetworkManager.channelRead0 HEAD, ahead of everything else
         if ((packet instanceof S08PacketPlayerPosLook || packet instanceof S12PacketEntityVelocity || packet instanceof S27PacketExplosion)
@@ -684,8 +706,9 @@ public final class Hooks {
         if ((m = on("AntiCheat")) != null) {
             m.onReceivePacket(packet, handler);
         }
-        String[] cancelling = {"Freeze", "AntiKnockback", "Backtrack"};
+        String[] cancelling = {"Freeze", "AntiKnockback", "Backtrack", "BacktrackTest"};
         for (String name : cancelling) {
+            if (replay && "BacktrackTest".equals(name)) continue;
             if ((m = on(name)) != null && !m.onReceivePacket(packet, handler)) {
                 return;
             }
@@ -699,7 +722,7 @@ public final class Hooks {
             return;
         }
         if (packet instanceof S08PacketPlayerPosLook && mc.thePlayer != null) {
-            PacketUtils.lastPosLook = System.currentTimeMillis();
+            PacketUtils.posLookTimer.reset();
         }
         if (packet instanceof S08PacketPlayerPosLook && (m = any("NoRotate")) != null && !m.onReceivePacketAlways(packet, handler)) {
             return;
@@ -729,7 +752,7 @@ public final class Hooks {
                     for (String name : order) {
                         if ((m = on(name)) != null) m.onKnockback(p, l);
                     }
-                    PacketUtils.lastVelocity = l;
+                    PacketUtils.velocityTimer.set(l);
                 }
             }
         } else if (packet instanceof S19PacketEntityStatus) {

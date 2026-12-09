@@ -7,6 +7,7 @@ import omg.depchaivl.ryause.module.ModuleManager;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
 import omg.depchaivl.ryause.util.RenderUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.init.Blocks;
@@ -24,8 +25,9 @@ public class FastPlaceModule extends Module {
     public static ButtonSetting allowLadders, autoSwapBlocks, blocksOnly, pitchCheck, showBlockCount;
     private static Field rightClickDelay;
     private static boolean active;
-    private static long fadeInStart, fadeOutStart;
-    private static long holdStart;
+    private static final TimerUtils fadeInTimer = new TimerUtils();
+    private static final TimerUtils fadeOutTimer = new TimerUtils();
+    private static final TimerUtils holdTimer = new TimerUtils();
     private static String countText;
     private static int lastSlot = -1;
     private static boolean lastHeldBlocks;
@@ -70,11 +72,11 @@ public class FastPlaceModule extends Module {
         if (b) {
             if (!active) {
                 active = true;
-                fadeInStart = System.currentTimeMillis();
+                fadeInTimer.reset();
             }
         } else if (active) {
             active = false;
-            fadeOutStart = System.currentTimeMillis();
+            fadeOutTimer.reset();
         }
     }
 
@@ -105,10 +107,10 @@ public class FastPlaceModule extends Module {
         long now = System.currentTimeMillis();
         int alpha;
         if (active) {
-            long l = now - fadeInStart;
+            long l = fadeInTimer.elapsed();
             alpha = l < 125L ? (int) ((float) l / 125.0f * 240.0f) : 240;
         } else {
-            long l = now - fadeOutStart;
+            long l = fadeOutTimer.elapsed();
             if (l < 125L) {
                 alpha = (int) (240.0f - (float) l / 125.0f * 240.0f);
             } else {
@@ -130,7 +132,7 @@ public class FastPlaceModule extends Module {
     public void onDisable() {
         setActive(false);
         lastHeldBlocks = false;
-        holdStart = 0L;
+        holdTimer.clear();
     }
 
     @Override
@@ -165,14 +167,14 @@ public class FastPlaceModule extends Module {
         if (minimumHoldTime.isNotDefault()) {
             long now = System.currentTimeMillis();
             if (!Mouse.isButtonDown(1)) {
-                holdStart = 0L;
+                holdTimer.clear();
                 setActive(false);
                 return;
             }
-            if (holdStart == 0L) {
-                holdStart = now;
+            if (holdTimer.get() == 0L) {
+                holdTimer.set(now);
             }
-            if ((double) (now - holdStart) < minimumHoldTime.getInput() - 10.0) {
+            if ((double) holdTimer.elapsed() < minimumHoldTime.getInput() - 10.0) {
                 setActive(false);
                 return;
             }

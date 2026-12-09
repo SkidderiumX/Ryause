@@ -1,6 +1,7 @@
 package omg.depchaivl.ryause.module.player;
 
 import omg.depchaivl.ryause.util.PacketUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
 import net.minecraft.client.Minecraft;
@@ -11,8 +12,8 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 public class NoRotateModule extends Module {
     public static NoRotateModule instance;
-    public static long lastS08;
-    public static long lastSetback;
+    public static final TimerUtils s08Timer = new TimerUtils();
+    public static final TimerUtils setbackTimer = new TimerUtils();
 
     public NoRotateModule(int key) {
         super("NoRotate", Category.player, key);
@@ -20,25 +21,25 @@ public class NoRotateModule extends Module {
     }
 
     public static boolean sinceS08(long ms) {
-        return System.currentTimeMillis() - lastS08 < ms;
+        return !s08Timer.passed(ms);
     }
 
     public static boolean sinceSetback(long ms) {
-        return System.currentTimeMillis() - lastSetback < ms;
+        return !setbackTimer.passed(ms);
     }
 
     private static void onS08(S08PacketPlayerPosLook p) {
-        lastS08 = System.currentTimeMillis();
+        s08Timer.reset();
         if (omg.depchaivl.ryause.module.movement.TimerModule.instance != null) {
             omg.depchaivl.ryause.module.movement.TimerModule.onS08();
         }
-        if (omg.depchaivl.ryause.module.minigames.SkyWarsModule.pearlAt > 0L) {
+        if (omg.depchaivl.ryause.module.minigames.SkyWarsModule.pearlTimer.get() > 0L) {
             omg.depchaivl.ryause.module.minigames.SkyWarsModule.onSetback();
         }
     }
 
     private static void onSetback(S08PacketPlayerPosLook p) {
-        lastSetback = lastS08;
+        setbackTimer.copyFrom(s08Timer);
         omg.depchaivl.ryause.module.Module longJump = omg.depchaivl.ryause.module.ModuleManager.enabled("Long Jump");
         if (longJump != null) {
             omg.depchaivl.ryause.client.Chat.moduleMessage(longJump, "&cReceived setback, disabling.");

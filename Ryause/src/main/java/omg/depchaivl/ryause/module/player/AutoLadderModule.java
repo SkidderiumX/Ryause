@@ -4,6 +4,7 @@ import omg.depchaivl.ryause.util.BlockUtils;
 import omg.depchaivl.ryause.util.ItemUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
 import omg.depchaivl.ryause.util.RotationUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
 import omg.depchaivl.ryause.module.ModuleManager;
@@ -29,7 +30,7 @@ public class AutoLadderModule extends Module {
     private static EnumFacing direction;
     private static EnumFacing face;
     private static boolean ladderNext;
-    private static long placedAt;
+    private static final TimerUtils placeTimer = new TimerUtils();
 
     public AutoLadderModule(int key) {
         super("AutoLadder", Category.player, key);
@@ -54,7 +55,7 @@ public class AutoLadderModule extends Module {
             return;
         }
         long now = System.currentTimeMillis();
-        if (Math.abs(now - placedAt) < 1000L) {
+        if (placeTimer.within(1000L)) {
             reset();
             return;
         }
@@ -146,7 +147,7 @@ public class AutoLadderModule extends Module {
             if (slot == blockSlot) {
                 ladderNext = true;
             } else {
-                placedAt = now;
+                placeTimer.set(now);
             }
         }
     }
@@ -165,7 +166,7 @@ public class AutoLadderModule extends Module {
         target = null;
         direction = null;
         face = null;
-        placedAt = 0L;
+        placeTimer.clear();
     }
 
     private static double minFall() {

@@ -1,6 +1,7 @@
 package omg.depchaivl.ryause.module.minigames;
 
 import omg.depchaivl.ryause.util.PlayerUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.client.Chat;
 import omg.depchaivl.ryause.client.Hypixel;
 import omg.depchaivl.ryause.module.Category;
@@ -29,7 +30,7 @@ public class AutoWhoModule extends Module {
     public static ButtonSetting artificial, hideMessage, runBedWarsInGame;
     private static boolean joined;
     private static boolean requested;
-    public static long bedWarsAt;
+    public static final TimerUtils bedWarsTimer = new TimerUtils();
 
     public AutoWhoModule(int key) {
         super("AutoWho", Category.minigames, key);
@@ -58,7 +59,7 @@ public class AutoWhoModule extends Module {
             if (s != null && s.getItem() == Items.bed) {
                 run();
             }
-        } else if (requested && System.currentTimeMillis() - bedWarsAt > 500L) {
+        } else if (requested && bedWarsTimer.passed(500L)) {
             requested = false;
             run();
         }

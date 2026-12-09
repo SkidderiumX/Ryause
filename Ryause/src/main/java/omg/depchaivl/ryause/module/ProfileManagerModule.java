@@ -6,12 +6,13 @@ import omg.depchaivl.ryause.client.ProfileRepo;
 import omg.depchaivl.ryause.client.Profiles;
 import omg.depchaivl.ryause.gui.OnlineProfilesScreen;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
+import omg.depchaivl.ryause.util.TimerUtils;
 
 import java.awt.Desktop;
 import java.io.File;
 
 public class ProfileManagerModule extends Module {
-    private long lastPress;
+    private final TimerUtils pressTimer = new TimerUtils();
     public static ButtonSetting createProfile, loadProfiles, browseOnline, openFolder, removeDefault;
 
     public ProfileManagerModule(Category category, int key) {
@@ -28,12 +29,11 @@ public class ProfileManagerModule extends Module {
     }
 
     private boolean cooldown() {
-        long l = System.currentTimeMillis();
-        if (Math.abs(this.lastPress - l) < 500L) {
+        if (this.pressTimer.within(500L)) {
             Chat.print("&cYou are on cooldown.");
             return false;
         }
-        this.lastPress = l;
+        this.pressTimer.reset();
         return true;
     }
 

@@ -155,7 +155,7 @@ public class BhopModule extends Module {
         switch (mode) {
             case Ground:
             case Hurt_time: {
-                if (mode == Mode.Hurt_time && Math.abs(System.currentTimeMillis() - PacketUtils.lastVelocity) < 500L) {
+                if (mode == Mode.Hurt_time && PacketUtils.velocityTimer.within(500L)) {
                     MoveUtils.strafe(d);
                     break;
                 }

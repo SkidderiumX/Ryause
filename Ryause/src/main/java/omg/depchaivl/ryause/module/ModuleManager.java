@@ -209,6 +209,7 @@ public final class ModuleManager {
             case "Freecam": return new omg.depchaivl.ryause.module.player.FreecamModule(key);
             case "InvManager": return new omg.depchaivl.ryause.module.player.InvManagerModule(key);
             case "Backtrack": return new omg.depchaivl.ryause.module.network.BacktrackModule(key);
+            case "BacktrackTest": return new omg.depchaivl.ryause.module.backtracktest.BacktrackTestModule(key);
             case "Freeze": return new omg.depchaivl.ryause.module.network.FreezeModule(key);
             case "Lag Range": return new omg.depchaivl.ryause.module.network.LagRangeModule(key);
             case "Bed Wars": return new omg.depchaivl.ryause.module.minigames.BedWarsModule(key);

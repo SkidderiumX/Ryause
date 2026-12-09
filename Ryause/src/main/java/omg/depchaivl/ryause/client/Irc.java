@@ -61,7 +61,7 @@ public final class Irc {
 
     private static boolean playing() {
         return Hypixel.state != Hypixel.State.NOT_HYPIXEL && Hypixel.state != Hypixel.State.LOBBY && Hypixel.state != Hypixel.State.LIMBO
-                && System.currentTimeMillis() - Math.max(omg.depchaivl.ryause.util.ClickUtils.lastLeftClick, omg.depchaivl.ryause.util.ClickUtils.lastRightClick) < 180000L;
+                && System.currentTimeMillis() - Math.max(omg.depchaivl.ryause.util.ClickUtils.leftClickTimer.get(), omg.depchaivl.ryause.util.ClickUtils.rightClickTimer.get()) < 180000L;
     }
 
     public static void system(String s) {

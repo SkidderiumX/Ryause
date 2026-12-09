@@ -16,6 +16,7 @@ import omg.depchaivl.ryause.util.Render3D;
 import omg.depchaivl.ryause.util.RotationUtils;
 import omg.depchaivl.ryause.util.Strings;
 import omg.depchaivl.ryause.util.TeleportPath;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.multiplayer.GuiConnecting;
@@ -52,11 +53,11 @@ public class TestModule extends Module {
     public static SliderSetting limboType, bedwarsTpDelay;
 
     public static String dcName = "";
-    public static long breakStart;
+    public static final TimerUtils breakTimer = new TimerUtils();
     public static BlockPos breaking;
     public static BlockPos selected;
     public static BlockPos tpTarget;
-    public static long lastKillMessage;
+    public static final TimerUtils killTimer = new TimerUtils();
 
     public TestModule(int key) {
         super("Test", Category.other, key);
@@ -81,7 +82,7 @@ public class TestModule extends Module {
 
     public static void onDig(C07PacketPlayerDigging p) {
         if (breakTime.isToggled() && p.getStatus() == C07PacketPlayerDigging.Action.START_DESTROY_BLOCK) {
-            breakStart = System.currentTimeMillis();
+            breakTimer.reset();
             breaking = p.getPosition();
         }
     }
@@ -107,7 +108,7 @@ public class TestModule extends Module {
             Executor.POOL.execute(TestModule::lobbyTp);
         }
         if (killCounterCheck.isToggled() && s.contains("current kills: ")) {
-            lastKillMessage = System.currentTimeMillis();
+            killTimer.reset();
         }
     }
 
@@ -152,8 +153,8 @@ public class TestModule extends Module {
         tpTarget = null;
         breaking = null;
         selected = null;
-        lastKillMessage = 0L;
-        breakStart = 0L;
+        killTimer.clear();
+        breakTimer.clear();
     }
 
     @Override
@@ -161,9 +162,9 @@ public class TestModule extends Module {
         if (breakTime.isToggled() && breaking != null) {
             long now = System.currentTimeMillis();
             if (mc.theWorld.getBlockState(breaking).getBlock() == Blocks.air) {
-                Chat.print("&7block break took &b" + (now - breakStart) + "ms");
+                Chat.print("&7block break took &b" + breakTimer.elapsed() + "ms");
                 breaking = null;
-            } else if (Math.abs(now - breakStart) >= 10000L) {
+            } else if (breakTimer.passed(10000L)) {
                 Chat.print("&7timed out, break took too long");
                 breaking = null;
             }
@@ -184,16 +185,16 @@ public class TestModule extends Module {
             }
             mc.thePlayer.sendChatMessage("/pc current kills: " + kills + " (" + Math.round(1000.0 * Math.random()) + ")");
         }
-        if (killCounterCheck.isToggled() && lastKillMessage != 0L) {
+        if (killCounterCheck.isToggled() && killTimer.get() != 0L) {
             if (Hypixel.bedwars(2)) {
-                long l = Math.abs(System.currentTimeMillis() - lastKillMessage);
+                long l = Math.abs(killTimer.elapsed());
                 if (l >= 5000L) {
                     Chat.print("&d" + l + "&7ms since last message, sending win message");
                     mc.thePlayer.sendChatMessage("/shout gg! " + MathUtils.randomString(10));
-                    lastKillMessage = 0L;
+                    killTimer.clear();
                 }
             } else {
-                lastKillMessage = 0L;
+                killTimer.clear();
                 Chat.print("&7not in game, reset last received kill count");
             }
         }

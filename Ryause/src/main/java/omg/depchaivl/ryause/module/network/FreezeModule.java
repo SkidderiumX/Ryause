@@ -14,6 +14,7 @@ import omg.depchaivl.ryause.util.MathUtils;
 import omg.depchaivl.ryause.util.PacketUtils;
 import omg.depchaivl.ryause.util.Render3D;
 import omg.depchaivl.ryause.util.RenderUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.util.Theme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
@@ -52,7 +53,8 @@ public class FreezeModule extends Module {
     private static final Object LOCK = new Object();
     public static volatile boolean frozen;
     private static volatile boolean shown;
-    private static long shownAt, hiddenAt;
+    private static final TimerUtils shownTimer = new TimerUtils();
+    private static final TimerUtils hiddenTimer = new TimerUtils();
     private static volatile boolean disableNext;
     private static volatile Packet<?> processing;
     private static int ticks;
@@ -141,14 +143,14 @@ public class FreezeModule extends Module {
         int a;
         long age;
         if (shown) {
-            age = now - shownAt;
+            age = shownTimer.elapsed();
             if (age < 125L) {
                 a = (int) ((float) age / (float) 125 * (float) 240);
             } else {
                 a = 240;
             }
         } else {
-            age = now - hiddenAt;
+            age = hiddenTimer.elapsed();
             if (age < 125L) {
                 a = (int) ((float) 240 - (float) age / (float) 125 * (float) 240);
             } else {
@@ -343,14 +345,14 @@ public class FreezeModule extends Module {
         if (b) {
             if (!shown) {
                 shown = true;
-                shownAt = System.currentTimeMillis();
+                shownTimer.reset();
                 if (!activateOnHit.isToggled()) {
                     setFrozen(true);
                 }
             }
         } else if (shown) {
             shown = false;
-            hiddenAt = System.currentTimeMillis();
+            hiddenTimer.reset();
             setFrozen(false);
         }
     }

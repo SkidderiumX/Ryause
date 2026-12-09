@@ -15,6 +15,8 @@ import omg.depchaivl.ryause.module.SettingsModule;
 import omg.depchaivl.ryause.module.movement.SprintModule;
 import omg.depchaivl.ryause.module.render.TargetHudModule;
 import omg.depchaivl.ryause.module.render.WatermarkModule;
+import omg.depchaivl.ryause.module.backtracktest.ColorSetting;
+import omg.depchaivl.ryause.module.backtracktest.RangeSetting;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.Setting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
@@ -118,6 +120,17 @@ public class Profile {
                                 button.set(b);
                                 m.guiButtonToggled(button);
                             }
+                        } else if (s instanceof RangeSetting) {
+                            Double low = number(o, s.getName() + ".min");
+                            Double high = number(o, s.getName() + ".max");
+                            if (low != null && high != null) {
+                                ((RangeSetting) s).set(low, high);
+                            }
+                        } else if (s instanceof ColorSetting) {
+                            Integer rgb = integerOrNull(o, s.getName());
+                            if (rgb != null) {
+                                ((ColorSetting) s).setRGB(rgb);
+                            }
                         }
                     }
                     m.guiUpdate();
@@ -198,6 +211,12 @@ public class Profile {
                             }
                         } else if (s instanceof ButtonSetting) {
                             w.name(s.getName()).value(((ButtonSetting) s).isToggled());
+                        } else if (s instanceof RangeSetting) {
+                            RangeSetting range = (RangeSetting) s;
+                            w.name(s.getName() + ".min").value(range.getMinimum());
+                            w.name(s.getName() + ".max").value(range.getMaximum());
+                        } else if (s instanceof ColorSetting) {
+                            w.name(s.getName()).value((long) ((ColorSetting) s).getRGB());
                         }
                     }
                     w.endObject();

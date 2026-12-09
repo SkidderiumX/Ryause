@@ -26,6 +26,7 @@ import omg.depchaivl.ryause.util.RotationManager;
 import omg.depchaivl.ryause.util.RotationUtils;
 import omg.depchaivl.ryause.util.SwapSlot;
 import omg.depchaivl.ryause.util.Theme;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.item.ItemStack;
@@ -223,11 +224,11 @@ public class ScaffoldModule extends Module {
     private static float legitYaw;
     private static float restPitch;
     private static double yawOffset;
-    private static long placedAt;
-    public static long startedAt;
+    private static final TimerUtils placeTimer = new TimerUtils();
+    public static final TimerUtils startTimer = new TimerUtils();
     public static float startPitch;
-    private static long stoppedAt;
-    private static long smoothAt;
+    private static final TimerUtils stopTimer = new TimerUtils();
+    private static final TimerUtils smoothTimer = new TimerUtils();
     private static final HashMap<BlockPos, Long> placed = new HashMap<BlockPos, Long>();
     public static String countText;
     private static final EnumFacing[] SIDES = {EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.NORTH, EnumFacing.WEST};
@@ -290,8 +291,8 @@ public class ScaffoldModule extends Module {
 
     /** records a block placed outside {@link #place} (Snap) for the Highlight blocks fade */
     public static void markPlaced(BlockPos pos) {
-        placedAt = System.currentTimeMillis();
-        placed.put(pos, placedAt);
+        placeTimer.reset();
+        placed.put(pos, placeTimer.get());
     }
 
     @Override
@@ -306,7 +307,7 @@ public class ScaffoldModule extends Module {
 
     @Override
     public long fakeRotationStart() {
-        return startedAt;
+        return startTimer.get();
     }
 
     @Override
@@ -376,7 +377,7 @@ public class ScaffoldModule extends Module {
         }
         if (!active) {
             startTick = mc.thePlayer.ticksExisted;
-            startedAt = System.currentTimeMillis();
+            startTimer.reset();
             startPitch = mc.thePlayer.rotationPitch;
             KeyUtils.release(mc.gameSettings.keyBindAttack);
             KeyUtils.release(mc.gameSettings.keyBindUseItem);
@@ -423,7 +424,7 @@ public class ScaffoldModule extends Module {
         if (snapRunning) {
             SnapScaffold.onDisable();
             if (active) {
-                stoppedAt = System.currentTimeMillis();
+                stopTimer.reset();
                 active = false;
             }
             snapRunning = false;
@@ -436,7 +437,7 @@ public class ScaffoldModule extends Module {
         airBelowTicks = 0;
         pausedTicks = 0;
         placedCount = 0;
-        placedAt = 0L;
+        placeTimer.clear();
         double d = MoveUtils.speed();
         if (d > 0.34) {
             multiplyMotion((0.29 + 0.02 * Math.random()) / d, false);
@@ -560,8 +561,8 @@ public class ScaffoldModule extends Module {
                     fastScaffold.ticks = mc.thePlayer.ticksExisted;
                 }
                 lastPlaced = target;
-                placedAt = System.currentTimeMillis();
-                placed.put(target, placedAt);
+                placeTimer.reset();
+                placed.put(target, placeTimer.get());
                 airBelowTicks = 0;
                 return target;
             }
@@ -842,10 +843,10 @@ public class ScaffoldModule extends Module {
         long now = System.currentTimeMillis();
         int alpha;
         if (active) {
-            long l = now - startedAt;
+            long l = startTimer.elapsed();
             alpha = l < 125L ? (int) ((float) l / 125.0f * 240.0f) : 240;
         } else {
-            long l = now - stoppedAt;
+            long l = stopTimer.elapsed();
             if (l < 125L) {
                 alpha = (int) (240.0f - (float) l / 125.0f * 240.0f);
             } else {
@@ -891,8 +892,8 @@ public class ScaffoldModule extends Module {
         PlayerUtils.place(hit, itemStack);
         PlayerUtils.swing(silentSwing.isToggled(), true);
         lastPlaced = target;
-        placedAt = System.currentTimeMillis();
-        placed.put(target, placedAt);
+        placeTimer.reset();
+        placed.put(target, placeTimer.get());
         return true;
     }
 
@@ -1073,7 +1074,7 @@ public class ScaffoldModule extends Module {
 
     private static void stop() {
         if (active) {
-            stoppedAt = System.currentTimeMillis();
+            stopTimer.reset();
             rotation.onDisable();
             if (!Overlay.screenOpen()) {
                 AutoSwapModule.restore(SwapSlot.Scaffold, autoSwap.isToggled());
@@ -1194,8 +1195,8 @@ public class ScaffoldModule extends Module {
             if (BlockUtils.isReplaceable(BlockUtils.placedPos(hit))) {
                 PlayerUtils.place(hit, itemStack);
                 PlayerUtils.swing(silentSwing.isToggled(), true);
-                placedAt = System.currentTimeMillis();
-                placed.put(pos, placedAt);
+                placeTimer.reset();
+                placed.put(pos, placeTimer.get());
                 if (fastScaffold.ticks == -1) {
                     fastScaffold.ticks = 0;
                 }
@@ -1283,7 +1284,7 @@ public class ScaffoldModule extends Module {
         long l = System.currentTimeMillis();
         if (!active) {
             startTick = mc.thePlayer.ticksExisted;
-            startedAt = l;
+            startTimer.set(l);
             startPitch = mc.thePlayer.rotationPitch;
             KeyUtils.release(mc.gameSettings.keyBindAttack);
             KeyUtils.release(mc.gameSettings.keyBindUseItem);
@@ -1326,7 +1327,7 @@ public class ScaffoldModule extends Module {
         aimPitch = r[1];
         if (rotation == Rotation.Smooth && lastPlaced != null && PlayerUtils.groundTicks <= 3L) {
             smoothLimit = 35.0f + (float) (1.0 * Math.random());
-            smoothAt = System.currentTimeMillis();
+            smoothTimer.reset();
             float f3 = MathHelper.wrapAngleTo180_float(aimYaw - lastYaw);
             if (Math.abs(f3) > smoothLimit) {
                 return null;
@@ -1336,7 +1337,7 @@ public class ScaffoldModule extends Module {
     }
 
     private static long sincePlace() {
-        return Math.abs(System.currentTimeMillis() - placedAt);
+        return Math.abs(placeTimer.elapsed());
     }
 
     public static boolean towerAllowed() {

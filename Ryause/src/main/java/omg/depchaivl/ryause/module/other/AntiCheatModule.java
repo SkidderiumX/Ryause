@@ -18,6 +18,7 @@ import omg.depchaivl.ryause.util.BlockUtils;
 import omg.depchaivl.ryause.util.ItemUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
 import omg.depchaivl.ryause.util.Strings;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockAir;
 import net.minecraft.block.BlockBush;
@@ -171,7 +172,7 @@ public class AntiCheatModule extends Module {
     private static final HashMap<BlockPos, S25PacketBlockBreakAnim> breakingBlocks = new HashMap<BlockPos, S25PacketBlockBreakAnim>();
     private static final HashSet<String> reported = new HashSet<String>();
     private static String partyMessage, reportName;
-    private static long lastPing;
+    private static final TimerUtils pingTimer = new TimerUtils();
 
     public AntiCheatModule(int key) {
         super("AntiCheat", Category.other, key);
@@ -216,7 +217,7 @@ public class AntiCheatModule extends Module {
             return;
         }
         if (Check.Blink.enabled() && !adventure && t.lastSprintTicks >= 2 && t.lastRestTicks >= 6 && t.maxHorizontal > 0.5 && t.maxHorizontal < 3.0
-                && System.currentTimeMillis() - LatencyAlertsModule.lastPacket < 100L) {
+                && !LatencyAlertsModule.packetTimer.passed(100L)) {
             flag(p, Check.Blink, "&b" + t.lastSprintTicks + " " + t.lastRestTicks + " " + t.maxHorizontal);
             return;
         }
@@ -306,7 +307,7 @@ public class AntiCheatModule extends Module {
         reported.clear();
         partyMessage = null;
         reportName = null;
-        lastPing = 0L;
+        pingTimer.clear();
     }
 
     private static boolean ignored(EntityPlayer p) {
@@ -454,9 +455,9 @@ public class AntiCheatModule extends Module {
             }
             mc.thePlayer.addChatMessage((IChatComponent) text);
         }
-        if (shouldPing.isToggled() && now - lastPing > 1500L) {
+        if (shouldPing.isToggled() && pingTimer.passed(1500L)) {
             PlayerUtils.ping();
-            lastPing = now;
+            pingTimer.reset();
         }
         if (ScriptManager.events != null) {
             ScriptEvents.antiCheatFlag(check.displayName, p);

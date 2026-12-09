@@ -1,6 +1,7 @@
 package omg.depchaivl.ryause.module.combat;
 
 import omg.depchaivl.ryause.util.PlayerUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.client.Chat;
 import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
@@ -29,7 +30,8 @@ public class HitSelectModule extends Module {
     private static int combo;
     private static int lastTarget;
     private static int hurtLimit;
-    private static long lastAttack, damagedAt;
+    private static final TimerUtils attackTimer = new TimerUtils();
+    private static final TimerUtils damageTimer = new TimerUtils();
     private static final HashMap<Integer, Long> firstHits = new HashMap<>();
 
     public HitSelectModule(int key) {
@@ -70,7 +72,7 @@ public class HitSelectModule extends Module {
         Entity e;
         if (!onlyInCombo.isAtMin() && p.getAction() == C02PacketUseEntity.Action.ATTACK && (e = p.getEntityFromWorld(Minecraft.getMinecraft().theWorld)) != null) {
             lastTarget = e.getEntityId();
-            lastAttack = System.currentTimeMillis();
+            attackTimer.reset();
         }
     }
 
@@ -105,7 +107,7 @@ public class HitSelectModule extends Module {
         }
         S19PacketEntityStatus p = (S19PacketEntityStatus) packet;
         Entity e;
-        if (!onlyInCombo.isAtMin() && p.getOpCode() == 2 && Math.abs(System.currentTimeMillis() - lastAttack) < 750L
+        if (!onlyInCombo.isAtMin() && p.getOpCode() == 2 && attackTimer.within(750L)
                 && (e = p.getEntity(Minecraft.getMinecraft().theWorld)) != null && e.getEntityId() == lastTarget) {
             ++combo;
         }
@@ -126,7 +128,7 @@ public class HitSelectModule extends Module {
         if (onlyWhileJumping.enabled && !GameSettings.isKeyDown(mc.gameSettings.keyBindJump)) {
             return false;
         }
-        if (damagedAt != 0L && Math.abs(System.currentTimeMillis() - damagedAt) < 170L) {
+        if (damageTimer.get() != 0L && damageTimer.within(170L)) {
             return false;
         }
         boolean hold = shouldHold((EntityLivingBase) entity);
@@ -154,7 +156,7 @@ public class HitSelectModule extends Module {
 
     @Override
     public void onUpdate() {
-        if (combo > 0 && Math.abs(System.currentTimeMillis() - lastAttack) > 1250L) {
+        if (combo > 0 && attackTimer.passed(1250L)) {
             combo = 0;
         }
     }
@@ -177,7 +179,7 @@ public class HitSelectModule extends Module {
     @Override
     public void onDisable() {
         combo = 0;
-        damagedAt = 0L;
+        damageTimer.clear();
         firstHits.clear();
     }
 
@@ -188,7 +190,7 @@ public class HitSelectModule extends Module {
             if (KillAuraModule.target != null) {
                 KillAuraModule.forceAttacks(2);
             } else {
-                damagedAt = now;
+                damageTimer.set(now);
             }
         }
     }

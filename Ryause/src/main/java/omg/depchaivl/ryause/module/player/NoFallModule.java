@@ -4,6 +4,7 @@ import omg.depchaivl.ryause.util.MoveUtils;
 import omg.depchaivl.ryause.event.MotionEvent;
 import omg.depchaivl.ryause.util.PacketUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.client.Hypixel;
 import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
@@ -30,7 +31,8 @@ public class NoFallModule extends Module {
     private static int counter;
     private static double triggerHeight = -1.0;
     private static boolean sent;
-    private static long cagesOpened, exemptFor;
+    private static final TimerUtils cageTimer = new TimerUtils();
+    private static long exemptFor;
 
     public NoFallModule(int key) {
         super("NoFall", Category.player, key);
@@ -52,7 +54,7 @@ public class NoFallModule extends Module {
         }
         counter = 0;
         exemptFor = 0L;
-        cagesOpened = 0L;
+        cageTimer.clear();
         sent = false;
         triggerHeight = -1.0;
     }
@@ -73,7 +75,7 @@ public class NoFallModule extends Module {
     @Override
     public void onChat(ClientChatReceivedEvent e, String s) {
         if (mode != Mode.NOGROUND_A && s.equals("Cages opened! FIGHT!")) {
-            cagesOpened = System.currentTimeMillis();
+            cageTimer.reset();
             exemptFor = 1500L;
         }
     }
@@ -92,7 +94,7 @@ public class NoFallModule extends Module {
             active = false;
         }
         if (exemptFor > 0L) {
-            if (Math.abs(System.currentTimeMillis() - cagesOpened) > exemptFor) {
+            if (cageTimer.passed(exemptFor)) {
                 exemptFor = 0L;
             } else {
                 active = false;

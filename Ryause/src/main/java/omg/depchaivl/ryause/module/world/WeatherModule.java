@@ -5,6 +5,7 @@ import omg.depchaivl.ryause.module.Module;
 import omg.depchaivl.ryause.module.ModuleManager;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
+import omg.depchaivl.ryause.util.TimerUtils;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Random;
@@ -29,7 +30,7 @@ public class WeatherModule extends Module {
     public static Lightning mode = Lightning.Disabled;
     public static long savedTime = -9L;
     public static long savedRain = -1L;
-    public static long lastThunder;
+    public static final TimerUtils thunderTimer = new TimerUtils();
 
     private static final Random RANDOM = new Random();
     private static Field activeChunkSet;
@@ -141,9 +142,9 @@ public class WeatherModule extends Module {
                 BlockPos pos = this.target(new BlockPos(x + (n4 & 0xF), 0, z + (n4 >> 8 & 0xF)));
                 if (!mc.theWorld.canSeeSky(pos)) continue;
                 mc.theWorld.addWeatherEffect(new EntityLightningBolt(mc.theWorld, pos.getX(), pos.getY(), pos.getZ()));
-                if (Math.abs(l - lastThunder) <= 250L) continue;
+                if (thunderTimer.within(250L)) continue;
                 mc.theWorld.playSound(pos.getX(), pos.getY(), pos.getZ(), "ambient.weather.thunder", 10.0f, 0.8f + RANDOM.nextFloat() * 0.2f, false);
-                lastThunder = l;
+                thunderTimer.set(l);
             }
         } catch (Exception exception) {
         }

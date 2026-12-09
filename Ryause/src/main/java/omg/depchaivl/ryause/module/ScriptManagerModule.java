@@ -6,12 +6,13 @@ import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
 import omg.depchaivl.ryause.script.ScriptManager;
 import omg.depchaivl.ryause.util.Strings;
+import omg.depchaivl.ryause.util.TimerUtils;
 
 import java.awt.Desktop;
 import java.io.File;
 
 public class ScriptManagerModule extends Module {
-    public long lastLoad;
+    public final TimerUtils loadTimer = new TimerUtils();
     public long cooldown = 1000L;
     public static ButtonSetting loadScripts, openFolder, viewDocs, allowUnsafe;
 
@@ -35,18 +36,17 @@ public class ScriptManagerModule extends Module {
             } else if (ScriptManager.loading) {
                 Chat.print("&cScripts are still loading...");
             } else {
-                long l = System.currentTimeMillis();
-                long l2 = Math.abs(l - this.lastLoad);
+                long l2 = Math.abs(this.loadTimer.elapsed());
                 if (l2 < this.cooldown) {
                     Chat.print("&cYou are on cooldown for " + SliderSetting.formatNumber(Strings.round((double) (this.cooldown - l2) / 1000.0, 1)) + "s.");
                 } else {
-                    this.lastLoad = l;
+                    this.loadTimer.reset();
                     ScriptManager.reload();
                     if (ScriptManager.scripts.isEmpty()) {
                         Chat.print("&7No scripts found.");
                     } else {
                         int n = ScriptManager.loadedCount;
-                        l2 = Math.abs(System.currentTimeMillis() - this.lastLoad);
+                        l2 = Math.abs(this.loadTimer.elapsed());
                         String string = "&b";
                         string = l2 < 100L ? string + l2 + "&7ms" : string + SliderSetting.formatNumber(Strings.round((double) l2 / 1000.0, 1)) + "&7s";
                         Chat.print("&7Loaded &b" + n + " &7script" + (n == 1 ? "" : "s") + " in " + string + ".");

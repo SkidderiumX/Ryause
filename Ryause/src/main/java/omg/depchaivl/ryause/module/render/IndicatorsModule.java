@@ -209,12 +209,12 @@ public class IndicatorsModule extends Module {
                     this.tracked.add(e.entity);
                 }
             } else if (e.entity instanceof EntityEnderPearl) {
-                if (renderEnderPearls.isToggled() && (since(PlayerUtils.lastPearl) > this.throwGrace || mc.thePlayer.getDistanceSqToEntity(e.entity) > (double) this.ownDistSq)
+                if (renderEnderPearls.isToggled() && (since(PlayerUtils.pearlTimer.get()) > this.throwGrace || mc.thePlayer.getDistanceSqToEntity(e.entity) > (double) this.ownDistSq)
                         && !this.tracked.contains(e.entity)) {
                     this.tracked.add(e.entity);
                 }
             } else if (e.entity instanceof EntityLargeFireball && renderFireballs.isToggled()
-                    && (since(PlayerUtils.lastFireball) > this.throwGrace || mc.thePlayer.getDistanceSqToEntity(e.entity) > (double) this.ownDistSq)
+                    && (since(PlayerUtils.fireballTimer.get()) > this.throwGrace || mc.thePlayer.getDistanceSqToEntity(e.entity) > (double) this.ownDistSq)
                     && !this.tracked.contains(e.entity)) {
                 this.tracked.add(e.entity);
             }

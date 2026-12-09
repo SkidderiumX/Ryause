@@ -11,6 +11,7 @@ import omg.depchaivl.ryause.util.MathUtils;
 import omg.depchaivl.ryause.util.MoveUtils;
 import omg.depchaivl.ryause.util.PacketUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.util.RotationUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.InventoryPlayer;
@@ -39,7 +40,7 @@ public class LongJumpModule extends Module {
     public static Mode mode = Mode.Fireball_Auto;
     public static int throwTicks;
     public static int stage = -1;
-    public static long fireballAt;
+    public static final TimerUtils fireballTimer = new TimerUtils();
     public static int previousSlot = -1;
     private static int jumpTicks;
 
@@ -82,10 +83,10 @@ public class LongJumpModule extends Module {
             return true;
         }
         S27PacketExplosion p = (S27PacketExplosion) packet;
-        if (fireballAt == 0L || mc().thePlayer.getDistanceSq(p.getX(), p.getY(), p.getZ()) > 9.0) {
+        if (fireballTimer.get() == 0L || mc().thePlayer.getDistanceSq(p.getX(), p.getY(), p.getZ()) > 9.0) {
             return true;
         }
-        fireballAt = 0L;
+        fireballTimer.clear();
         restoreSlot();
         stage = 0;
         return false;
@@ -102,7 +103,7 @@ public class LongJumpModule extends Module {
             return;
         }
         if (mode == Mode.Fireball_Auto) {
-            if (fireballAt > 0L && Math.abs(System.currentTimeMillis() - fireballAt) > 750L) {
+            if (fireballTimer.get() > 0L && fireballTimer.passed(750L)) {
                 Chat.moduleMessage(this, "&cFireball timed out.");
                 this.disable();
                 return;
@@ -183,7 +184,7 @@ public class LongJumpModule extends Module {
         }
         jumpTicks = 0;
         throwTicks = 0;
-        fireballAt = 0;
+        fireballTimer.clear();
         stage = -1;
         restoreSlot();
     }
@@ -232,7 +233,7 @@ public class LongJumpModule extends Module {
                         saved = mc.objectMouseOver;
                         mc.objectMouseOver = hit;
                     }
-                    fireballAt = System.currentTimeMillis();
+                    fireballTimer.reset();
                     PlayerUtils.rightClickMouse();
                     if (saved != null) {
                         mc.objectMouseOver = saved;

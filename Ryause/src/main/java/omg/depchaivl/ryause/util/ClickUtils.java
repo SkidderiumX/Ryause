@@ -12,10 +12,10 @@ public final class ClickUtils {
     private static final List<Long> attackClicks = new ArrayList<Long>();
     private static final List<Long> rightClicks = new ArrayList<Long>();
     private static final List<Long> useClicks = new ArrayList<Long>();
-    public static long lastLeftClick;
-    public static long lastAttackClick;
-    public static long lastRightClick;
-    public static long lastUseClick;
+    public static final TimerUtils leftClickTimer = new TimerUtils();
+    public static final TimerUtils attackClickTimer = new TimerUtils();
+    public static final TimerUtils rightClickTimer = new TimerUtils();
+    public static final TimerUtils useClickTimer = new TimerUtils();
 
     private ClickUtils() {
     }
@@ -34,31 +34,31 @@ public final class ClickUtils {
     }
 
     public static void onLeftClick() {
-        lastLeftClick = System.currentTimeMillis();
-        leftClicks.add(lastLeftClick);
+        leftClickTimer.reset();
+        leftClicks.add(leftClickTimer.get());
     }
 
     public static void onAttackClick() {
-        lastAttackClick = System.currentTimeMillis();
-        attackClicks.add(lastAttackClick);
+        attackClickTimer.reset();
+        attackClicks.add(attackClickTimer.get());
     }
 
     public static void onRightClick() {
-        lastRightClick = System.currentTimeMillis();
-        rightClicks.add(lastRightClick);
+        rightClickTimer.reset();
+        rightClicks.add(rightClickTimer.get());
     }
 
     public static void onUseClick() {
-        lastUseClick = System.currentTimeMillis();
-        useClicks.add(lastUseClick);
+        useClickTimer.reset();
+        useClicks.add(useClickTimer.get());
     }
 
     public static boolean leftDown() {
-        return Mouse.isButtonDown(0) || System.currentTimeMillis() - lastAttackClick < 50L;
+        return Mouse.isButtonDown(0) || !attackClickTimer.passed(50L);
     }
 
     public static boolean rightDown() {
-        return Mouse.isButtonDown(1) || System.currentTimeMillis() - lastUseClick < 50L;
+        return Mouse.isButtonDown(1) || !useClickTimer.passed(50L);
     }
 
     public static int leftCps() {

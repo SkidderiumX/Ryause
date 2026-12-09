@@ -254,7 +254,7 @@ public class AutoClickerModule extends Module {
     @Override
     public void onKnockback(net.minecraft.network.play.server.S12PacketEntityVelocity packet, long now) {
         Minecraft mc = mc();
-        if (clickOnDamage.enabled && clickingLeft() && now - PacketUtils.lastVelocity > 250L && mc.objectMouseOver != null
+        if (clickOnDamage.enabled && clickingLeft() && PacketUtils.velocityTimer.passed(250L) && mc.objectMouseOver != null
                 && mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.ENTITY) {
             if (now < nextRelease) {
                 nextRelease = 2L;

@@ -47,10 +47,10 @@ public final class PacketUtils {
     public static int previousSlotPost;
     public static int slotChangesPost;
 
-    public static long lastPosLook;
+    public static final TimerUtils posLookTimer = new TimerUtils();
 
-    public static long lastExplosion;
-    public static long lastVelocity;
+    public static final TimerUtils explosionTimer = new TimerUtils();
+    public static final TimerUtils velocityTimer = new TimerUtils();
 
     private PacketUtils() {
     }
@@ -88,6 +88,14 @@ public final class PacketUtils {
 
     public static void receive(Packet<?> packet) {
         Hooks.onReceive(packet, mc.getNetHandler().getNetworkManager().getNetHandler());
+    }
+
+    /**
+     * Re-delivers a packet released by a module: modules see it as if it had just arrived, but it is not tracked
+     * again and BacktrackTest itself does not re-hold it.
+     */
+    public static void receiveReplay(Packet<?> packet) {
+        Hooks.onReceiveReplay(packet, mc.getNetHandler().getNetworkManager().getNetHandler());
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -179,7 +187,7 @@ public final class PacketUtils {
         } else if (packet instanceof S27PacketExplosion) {
             S27PacketExplosion p = (S27PacketExplosion) packet;
             if (mc.thePlayer.getDistanceSq(p.getX(), p.getY(), p.getZ()) <= 25.0) {
-                lastExplosion = System.currentTimeMillis();
+                explosionTimer.reset();
             }
         }
     }

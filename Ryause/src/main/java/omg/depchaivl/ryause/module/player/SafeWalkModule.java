@@ -1,6 +1,7 @@
 package omg.depchaivl.ryause.module.player;
 
 import omg.depchaivl.ryause.util.PlayerUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.client.Chat;
 import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
@@ -38,7 +39,7 @@ public class SafeWalkModule extends Module {
     public static Mode mode = Mode.EDGE;
     public static Tolerance tolerance = Tolerance.MEDIUM;
     public static boolean sneaking;
-    private static long sneakStart;
+    private static final TimerUtils sneakTimer = new TimerUtils();
     public static boolean scaffoldActive;
     private static final BlockPos.MutableBlockPos POS = new BlockPos.MutableBlockPos();
 
@@ -221,7 +222,7 @@ public class SafeWalkModule extends Module {
     }
 
     private static boolean unsneakReady() {
-        return !unsneakDelay.isNotDefault() || (double) (System.currentTimeMillis() - sneakStart) > unsneakDelay.getInput() + 50.0 - 10.0;
+        return !unsneakDelay.isNotDefault() || (double) sneakTimer.elapsed() > unsneakDelay.getInput() + 50.0 - 10.0;
     }
 
     @Override
@@ -293,7 +294,7 @@ public class SafeWalkModule extends Module {
         }
         sneaking = b;
         if (sneaking) {
-            sneakStart = System.currentTimeMillis();
+            sneakTimer.reset();
         }
         if (mode == Mode.SNEAK_KEYBIND || mode == Mode.SCAFFOLD) {
             pressSneak(b);

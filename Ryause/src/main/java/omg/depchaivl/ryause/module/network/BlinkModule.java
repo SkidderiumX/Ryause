@@ -11,6 +11,7 @@ import omg.depchaivl.ryause.module.setting.SliderSetting;
 import omg.depchaivl.ryause.util.Render3D;
 import omg.depchaivl.ryause.util.RenderUtils;
 import omg.depchaivl.ryause.util.Theme;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityOtherPlayerMP;
 import net.minecraft.client.renderer.GlStateManager;
@@ -32,7 +33,8 @@ public class BlinkModule extends Module {
     private static int ticks;
     public static String text;
     private static float halfWidth;
-    private static long startedAt, stoppedAt;
+    private static final TimerUtils startTimer = new TimerUtils();
+    private static final TimerUtils stopTimer = new TimerUtils();
     public static EntityOtherPlayerMP ghost;
 
     public BlinkModule(int key) {
@@ -140,13 +142,13 @@ public class BlinkModule extends Module {
         if (b) {
             if (!blinking) {
                 blinking = true;
-                startedAt = System.currentTimeMillis();
+                startTimer.reset();
                 ticks = 0;
                 PacketQueue.open();
             }
         } else if (blinking) {
             blinking = false;
-            stoppedAt = System.currentTimeMillis();
+            stopTimer.reset();
             PacketQueue.close();
         }
     }
@@ -160,10 +162,10 @@ public class BlinkModule extends Module {
         }
         long now = System.currentTimeMillis();
         if (blinking) {
-            l = now - startedAt;
+            l = startTimer.elapsed();
             alpha = l < 125L ? (int) ((float) l / 125.0f * 240.0f) : 240;
         } else {
-            l = now - stoppedAt;
+            l = stopTimer.elapsed();
             if (l < 125L) {
                 alpha = (int) (240.0f - (float) l / 125.0f * 240.0f);
             } else {
