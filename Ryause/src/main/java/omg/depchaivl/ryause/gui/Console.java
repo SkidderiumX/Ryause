@@ -278,6 +278,16 @@ public final class Console {
                 online(args);
                 return;
             }
+            if (hasArgs && args.length >= 2 && args[1].equalsIgnoreCase("community")) {
+                omg.depchaivl.ryause.client.ProfileRepo.openCommunity();
+                mc.displayGuiScreen(new OnlineProfilesScreen());
+                return;
+            }
+            if (hasArgs && args.length >= 2 && args[1].equalsIgnoreCase("official")) {
+                omg.depchaivl.ryause.client.ProfileRepo.openOfficial();
+                mc.displayGuiScreen(new OnlineProfilesScreen());
+                return;
+            }
             if (!hasArgs) {
                 omg.depchaivl.ryause.client.Profiles.list();
                 return;
@@ -305,6 +315,8 @@ public final class Console {
             print("- profiles online get [name]", 0);
             print("- profiles online apply [name]", 0);
             print("- profiles online repo [owner/name]", 0);
+            print("- profiles community", 0);
+            print("- profiles official", 0);
             print("&eModule-specific", 0);
             print("- cname [name]", 0);
             print("- fakechat [text]", 0);

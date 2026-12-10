@@ -34,8 +34,10 @@ deob/
 # Separate repositories
 /Ryause Official Profile/
 /Ryause Official Site/
+/Ryause Community Profiles/
 
 # OS
 Thumbs.db
 desktop.ini
 .DS_Store
+/Ryause Discord Bot/
