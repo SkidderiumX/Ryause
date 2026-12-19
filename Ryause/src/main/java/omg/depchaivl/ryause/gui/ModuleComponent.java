@@ -2,9 +2,9 @@ package omg.depchaivl.ryause.gui;
 
 import omg.depchaivl.ryause.module.GuiModule;
 import omg.depchaivl.ryause.module.Module;
-import omg.depchaivl.ryause.module.backtracktest.ColorSetting;
-import omg.depchaivl.ryause.module.backtracktest.GroupSetting;
-import omg.depchaivl.ryause.module.backtracktest.RangeSetting;
+import omg.depchaivl.ryause.module.backtrack.ColorSetting;
+import omg.depchaivl.ryause.module.backtrack.GroupSetting;
+import omg.depchaivl.ryause.module.backtrack.RangeSetting;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.DescriptionSetting;
 import omg.depchaivl.ryause.module.setting.Setting;

@@ -92,7 +92,7 @@ public final class PacketUtils {
 
     /**
      * Re-delivers a packet released by a module: modules see it as if it had just arrived, but it is not tracked
-     * again and BacktrackTest itself does not re-hold it.
+     * again and Backtrack itself does not re-hold it.
      */
     public static void receiveReplay(Packet<?> packet) {
         Hooks.onReceiveReplay(packet, mc.getNetHandler().getNetworkManager().getNetHandler());

@@ -370,8 +370,8 @@ public final class Hooks {
     }
 
     public static void onAttack(Entity target) {
-        if (omg.depchaivl.ryause.module.backtracktest.BacktrackTestModule.instance != null) {
-            omg.depchaivl.ryause.module.backtracktest.BacktrackTestModule.instance.onAttack(mc.thePlayer, target);
+        if (omg.depchaivl.ryause.module.backtrack.BacktrackModule.instance != null) {
+            omg.depchaivl.ryause.module.backtrack.BacktrackModule.instance.onAttack(mc.thePlayer, target);
         }
     }
 
@@ -678,7 +678,7 @@ public final class Hooks {
 
     /**
      * Re-delivers a packet that a module held earlier. Unlike {@link #onReceive}, the packet is not tracked again and
-     * BacktrackTest is skipped so a replay cannot be held a second time.
+     * Backtrack is skipped so a replay cannot be held a second time.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onReceiveReplay(Packet packet, INetHandler handler) {
@@ -706,9 +706,9 @@ public final class Hooks {
         if ((m = on("AntiCheat")) != null) {
             m.onReceivePacket(packet, handler);
         }
-        String[] cancelling = {"Freeze", "AntiKnockback", "Backtrack", "BacktrackTest"};
+        String[] cancelling = {"Freeze", "AntiKnockback", "Backtrack"};
         for (String name : cancelling) {
-            if (replay && "BacktrackTest".equals(name)) continue;
+            if (replay && "Backtrack".equals(name)) continue;
             if ((m = on(name)) != null && !m.onReceivePacket(packet, handler)) {
                 return;
             }

@@ -524,7 +524,7 @@
  },
  {
   "cls": "RBT",
-  "name": "BacktrackTest",
+  "name": "Backtrack",
   "category": "network",
   "enabled": false,
   "noToggle": false,
@@ -534,126 +534,7 @@
   "failed": null,
   "settings": []
  },
- {
-  "cls": "R310",
-  "name": "Backtrack",
-  "category": "network",
-  "enabled": false,
-  "noToggle": false,
-  "hidden": false,
-  "key": 0,
-  "lite": true,
-  "failed": null,
-  "settings": [
-   {
-    "t": "desc",
-    "name": "Attack previous positions."
-   },
-   {
-    "t": "slider",
-    "name": "Delay",
-    "prefix": "",
-    "suffix": "ms",
-    "value": 150.0,
-    "min": 50.0,
-    "max": 1500.0,
-    "step": 50.0,
-    "options": null,
-    "labels": null
-   },
-   {
-    "t": "slider",
-    "name": "Distance (min)",
-    "prefix": "",
-    "suffix": "",
-    "value": 2.7,
-    "min": 0.0,
-    "max": 8.0,
-    "step": 0.1,
-    "options": null,
-    "labels": null
-   },
-   {
-    "t": "slider",
-    "name": "Distance (max)",
-    "prefix": "",
-    "suffix": "",
-    "value": 5.0,
-    "min": 2.0,
-    "max": 8.0,
-    "step": 0.1,
-    "options": null,
-    "labels": null
-   },
-   {
-    "t": "slider",
-    "name": "Cooldown",
-    "prefix": "",
-    "suffix": "s",
-    "value": 0.0,
-    "min": 0.0,
-    "max": 8.0,
-    "step": 0.1,
-    "options": null,
-    "labels": {
-     "0.0": "§cDisabled"
-    }
-   },
-   {
-    "t": "slider",
-    "name": "FOV",
-    "prefix": "",
-    "suffix": "",
-    "value": 360.0,
-    "min": 20.0,
-    "max": 360.0,
-    "step": 5.0,
-    "options": null,
-    "labels": null
-   },
-   {
-    "t": "toggle",
-    "name": "Disable adventure",
-    "value": true
-   },
-   {
-    "t": "toggle",
-    "name": "Disable while chasing",
-    "value": false
-   },
-   {
-    "t": "toggle",
-    "name": "Flush on damage",
-    "value": true
-   },
-   {
-    "t": "toggle",
-    "name": "Ignore teammates",
-    "value": true
-   },
-   {
-    "t": "toggle",
-    "name": "Show server position",
-    "value": false
-   },
-   {
-    "t": "toggle",
-    "name": "Only hittable",
-    "value": false
-   },
-   {
-    "t": "toggle",
-    "name": "Only movement",
-    "value": false
-   },
-   {
-    "t": "toggle",
-    "name": "Weapon only",
-    "value": false
-   }
-  ]
- },
- {
+  {
   "cls": "R131",
   "name": "ClickAssist",
   "category": "combat",

@@ -1,6 +1,6 @@
 package omg.depchaivl.ryause.gui;
 
-import omg.depchaivl.ryause.module.backtracktest.GroupSetting;
+import omg.depchaivl.ryause.module.backtrack.GroupSetting;
 import omg.depchaivl.ryause.util.Theme;
 import org.lwjgl.opengl.GL11;
 

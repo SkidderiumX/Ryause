@@ -250,7 +250,7 @@ public class TargetHudModule extends Module {
     @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
     public void onRenderWorld(net.minecraftforge.client.event.RenderWorldLastEvent e) {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
-        if (!renderEsp.isToggled() || mc.thePlayer == null || mc.theWorld == null || omg.depchaivl.ryause.module.network.BacktrackModule.ghost != null) {
+        if (!renderEsp.isToggled() || mc.thePlayer == null || mc.theWorld == null || omg.depchaivl.ryause.module.backtrack.BacktrackModule.hasGhostTarget()) {
             return;
         }
         if (omg.depchaivl.ryause.module.combat.KillAuraModule.target != null) {

@@ -1,6 +1,6 @@
 package omg.depchaivl.ryause.gui;
 
-import omg.depchaivl.ryause.module.backtracktest.ColorSetting;
+import omg.depchaivl.ryause.module.backtrack.ColorSetting;
 import omg.depchaivl.ryause.util.RenderUtils;
 import org.lwjgl.opengl.GL11;
 

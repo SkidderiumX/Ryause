@@ -7,7 +7,7 @@ import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
 import omg.depchaivl.ryause.module.ModuleManager;
 import omg.depchaivl.ryause.module.movement.LongJumpModule;
-import omg.depchaivl.ryause.module.network.BacktrackModule;
+import omg.depchaivl.ryause.module.backtrack.BacktrackModule;
 import omg.depchaivl.ryause.module.player.NoRotateModule;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
@@ -139,7 +139,7 @@ public class AntiKnockbackModule extends Module {
                             start = false;
                         }
                         if (start) {
-                            if (BacktrackModule.holding) {
+                            if (BacktrackModule.isHolding()) {
                                 BacktrackModule.flush();
                             }
                             delayUntil.set(tick.get());

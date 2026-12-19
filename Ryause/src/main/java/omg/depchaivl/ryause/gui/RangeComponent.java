@@ -1,6 +1,6 @@
 package omg.depchaivl.ryause.gui;
 
-import omg.depchaivl.ryause.module.backtracktest.RangeSetting;
+import omg.depchaivl.ryause.module.backtrack.RangeSetting;
 import omg.depchaivl.ryause.util.RenderUtils;
 import org.lwjgl.opengl.GL11;
 

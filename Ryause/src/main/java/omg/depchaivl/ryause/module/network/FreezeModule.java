@@ -6,6 +6,7 @@ import omg.depchaivl.ryause.hook.Hooks;
 import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
 import omg.depchaivl.ryause.module.ModuleManager;
+import omg.depchaivl.ryause.module.backtrack.BacktrackModule;
 import omg.depchaivl.ryause.module.combat.AntiKnockbackModule;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
@@ -363,7 +364,7 @@ public class FreezeModule extends Module {
                 if (AntiKnockbackModule.delayUntil.get() != 0L) {
                     AntiKnockbackModule.reset();
                 }
-                if (BacktrackModule.holding) {
+                if (BacktrackModule.isHolding()) {
                     BacktrackModule.flush();
                 }
                 synchronized (LOCK) {
