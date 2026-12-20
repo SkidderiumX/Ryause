@@ -120,7 +120,7 @@ public final class Hooks {
         }
         if ((m = any("Hitbox")) != null) m.onPreUpdateAlways();
         if ((m = any("AntiFireball")) != null) m.onPreUpdateAlways();
-        String[] enabledOrder2 = {"BedAura", "AutoRod", "Long Jump", "InvManager", "WoolWars", "Clutch Test", "AutoClicker", "AutoRequeue",
+        String[] enabledOrder2 = {"BedAura", "AutoRod", "Long Jump", "InvManager", "WoolWars", "Clutch", "AutoClicker", "AutoRequeue",
                 "AutoWho", "Lag Range", "Limbo", "AutoLadder", "Water Bucket", "WTap", "Sprint"};
         for (String name : enabledOrder2) {
             if ((m = on(name)) != null) m.onPreUpdate();
@@ -753,7 +753,7 @@ public final class Hooks {
                 }
                 if (PacketUtils.isKnockback(p)) {
                     long l = System.currentTimeMillis();
-                    String[] order = {"AutoBlock", "Jump Reset", "Hit Select", "KillAura", "AutoClicker", "Clutch", "Clutch Test"};
+                    String[] order = {"AutoBlock", "Jump Reset", "Hit Select", "KillAura", "AutoClicker", "Clutch"};
                     for (String name : order) {
                         if ((m = on(name)) != null) m.onKnockback(p, l);
                     }

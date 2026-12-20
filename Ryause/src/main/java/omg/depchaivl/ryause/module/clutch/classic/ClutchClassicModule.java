@@ -1,4 +1,4 @@
-package omg.depchaivl.ryause.module.movement;
+package omg.depchaivl.ryause.module.clutch.classic;
 
 import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
@@ -11,10 +11,10 @@ import net.minecraft.network.play.server.S12PacketEntityVelocity;
 import net.minecraft.util.BlockPos;
 import net.minecraft.util.MathHelper;
 
-public class ClutchModule extends Module {
+public class ClutchClassicModule extends Module {
     private static final long KNOCKBACK_WINDOW_MS = 500L;
 
-    public static ClutchModule instance;
+    public static ClutchClassicModule instance;
     public static SliderSetting minFall, delayVal;
     public static ButtonSetting onKb, voidOnly;
 
@@ -22,7 +22,7 @@ public class ClutchModule extends Module {
     private final TimerUtils conditionTimer = new TimerUtils();
     private boolean enabledScaffold;
 
-    public ClutchModule(int key) {
+    public ClutchClassicModule(int key) {
         super("Clutch", Category.player, key);
         instance = this;
     }

@@ -1,4 +1,4 @@
-package omg.depchaivl.ryause.module.player;
+package omg.depchaivl.ryause.module.clutch.modern;
 
 import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
@@ -39,13 +39,13 @@ import java.util.List;
  * {@code getX/Y/Z}, {@code getYOffset()}); it returns replaceable positions around the player, highest first, which
  * is what the original scoring loop expects from its {@code yOffset < -2.0} break.
  */
-public class ClutchTestModule extends Module {
+public class ClutchModernModule extends Module {
     /** Breeze's slot-restore delay, in milliseconds. */
     private static final long RESTORE_DELAY_MS = 100L;
     /** Breeze uses a fixed 4.5 block ray for the placement check, independent of the Reach setting. */
     private static final double PLACE_REACH = 4.5;
 
-    public static ClutchTestModule instance;
+    public static ClutchModernModule instance;
     public static SliderSetting reach;
     public static ButtonSetting look, safeWalk;
 
@@ -57,8 +57,8 @@ public class ClutchTestModule extends Module {
     private int previousSlot = -1;
     private boolean slotSwapped;
 
-    public ClutchTestModule(int key) {
-        super("Clutch Test", Category.player, key);
+    public ClutchModernModule(int key) {
+        super("Clutch (Modern)", Category.player, key);
         instance = this;
     }
 

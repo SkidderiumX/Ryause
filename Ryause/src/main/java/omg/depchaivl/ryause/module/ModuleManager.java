@@ -144,7 +144,7 @@ public final class ModuleManager {
             case "Sprint": return new omg.depchaivl.ryause.module.movement.SprintModule(key);
             case "AutoRequeue": return new omg.depchaivl.ryause.module.minigames.AutoRequeueModule(key);
             case "Stop Motion": return new omg.depchaivl.ryause.module.movement.StopMotionModule(key);
-            case "Clutch": return new omg.depchaivl.ryause.module.movement.ClutchModule(key);
+            case "Clutch": return new omg.depchaivl.ryause.module.clutch.ClutchModule(key);
             case "Limbo": return new omg.depchaivl.ryause.module.network.LimboModule(key);
             case "Delay Remover": return new omg.depchaivl.ryause.module.player.DelayRemoverModule(key);
             case "GhostHand": return new omg.depchaivl.ryause.module.player.GhostHandModule(key);
@@ -159,7 +159,6 @@ public final class ModuleManager {
             case "AutoSwap": return new omg.depchaivl.ryause.module.player.AutoSwapModule(key);
             case "FastPlace": return new omg.depchaivl.ryause.module.player.FastPlaceModule(key);
             case "Scaffold": return new omg.depchaivl.ryause.module.scaffold.ScaffoldModule(key);
-            case "Clutch Test": return new omg.depchaivl.ryause.module.player.ClutchTestModule(key);
             case "Tower": return new omg.depchaivl.ryause.module.player.TowerModule(key);
             case "Reach": return new omg.depchaivl.ryause.module.combat.ReachModule(key);
             case "Hitbox": return new omg.depchaivl.ryause.module.combat.HitboxModule(key);
