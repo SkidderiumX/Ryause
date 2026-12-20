@@ -7,7 +7,7 @@ import omg.depchaivl.ryause.module.Module;
 import omg.depchaivl.ryause.module.ModuleManager;
 import omg.depchaivl.ryause.module.player.BedAuraModule;
 import omg.depchaivl.ryause.module.player.NoRotateModule;
-import omg.depchaivl.ryause.module.player.ScaffoldModule;
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
 import omg.depchaivl.ryause.util.MathUtils;
@@ -78,7 +78,7 @@ public class BhopModule extends Module {
         if (mc.thePlayer.capabilities.isFlying || ModuleManager.enabled("Fly") != null) {
             return false;
         }
-        if (!(!ScaffoldModule.active || ScaffoldModule.fastScaffold.keepY && ScaffoldModule.fastScaffold.canFastScaffold())) {
+        if (!(!ScaffoldClassicModule.active || ScaffoldClassicModule.fastScaffold.keepY && ScaffoldClassicModule.fastScaffold.canFastScaffold())) {
             return false;
         }
         if (BedAuraModule.disableBhop.isToggled() && BedAuraModule.target != null) {
@@ -111,7 +111,7 @@ public class BhopModule extends Module {
         }
         if (mc.thePlayer.onGround) {
             falling = false;
-            if (mc.thePlayer.motionY == -0.0784000015258789 && !ScaffoldModule.active) {
+            if (mc.thePlayer.motionY == -0.0784000015258789 && !ScaffoldClassicModule.active) {
                 PlayerUtils.jump();
                 if (moving) {
                     ++jumps;
@@ -143,7 +143,7 @@ public class BhopModule extends Module {
         if (!moving || setback < 0) {
             return false;
         }
-        if (ScaffoldModule.active) {
+        if (ScaffoldClassicModule.active) {
             falling = true;
         } else {
             double h = PlayerUtils.heightAboveGround();

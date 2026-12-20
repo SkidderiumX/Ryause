@@ -1,5 +1,7 @@
 package omg.depchaivl.ryause.module.player;
 
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
+
 import omg.depchaivl.ryause.util.PlayerUtils;
 import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
@@ -99,7 +101,7 @@ public class FastPlaceModule extends Module {
     }
 
     public static void renderCount() {
-        if (showBlockCount == null || !showBlockCount.enabled || countText == null || AutoBlockinModule.percentText != null || ScaffoldModule.countText != null
+        if (showBlockCount == null || !showBlockCount.enabled || countText == null || AutoBlockinModule.percentText != null || ScaffoldClassicModule.countText != null
                 || SafeWalkModule.scaffoldActive) {
             return;
         }

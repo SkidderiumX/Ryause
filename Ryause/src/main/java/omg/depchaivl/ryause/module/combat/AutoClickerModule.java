@@ -229,7 +229,7 @@ public class AutoClickerModule extends Module {
     }
 
     private static int mode() {
-        if (omg.depchaivl.ryause.module.combat.KillAuraModule.target != null || omg.depchaivl.ryause.module.player.ScaffoldModule.active
+        if (omg.depchaivl.ryause.module.combat.KillAuraModule.target != null || omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule.active
                 || omg.depchaivl.ryause.module.player.AutoBlockinModule.active) {
             return -1;
         }

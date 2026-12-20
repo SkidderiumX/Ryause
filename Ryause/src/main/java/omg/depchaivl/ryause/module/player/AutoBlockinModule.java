@@ -1,5 +1,7 @@
 package omg.depchaivl.ryause.module.player;
 
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
+
 import omg.depchaivl.ryause.client.Chat;
 import omg.depchaivl.ryause.client.Overlay;
 import omg.depchaivl.ryause.module.Category;
@@ -122,7 +124,7 @@ public class AutoBlockinModule extends Module {
     public float[] getRotations(float yaw, float pitch) {
         Minecraft mc = mc();
         if (!Chat.inWorld() || !mc.inGameHasFocus || PlayerUtils.isAdventure() || mc.currentScreen != null && !Overlay.ownScreen() || !PacketUtils.noUseOrDig()
-                || ScaffoldModule.active || disableInCreative.isToggled() && PlayerUtils.isCreative()) {
+                || ScaffoldClassicModule.active || disableInCreative.isToggled() && PlayerUtils.isCreative()) {
             if (middleHeld) {
                 stop();
             } else if (active) {

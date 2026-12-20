@@ -1,5 +1,7 @@
 package omg.depchaivl.ryause.module.player;
 
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
+
 import omg.depchaivl.ryause.client.Hypixel;
 import omg.depchaivl.ryause.event.MotionEvent;
 import omg.depchaivl.ryause.module.Category;
@@ -89,7 +91,7 @@ public class TowerModule extends Module {
         if (mc.thePlayer.capabilities.isFlying || mc.currentScreen != null) {
             return false;
         }
-        if (ModuleManager.enabled("Scaffold") == null || !ScaffoldModule.towerAllowed()) {
+        if (ModuleManager.enabled("Scaffold") == null || !ScaffoldClassicModule.towerAllowed()) {
             return false;
         }
         if (onlyWhileRightClicking.isToggled() && !Mouse.isButtonDown(1)) {
@@ -102,7 +104,7 @@ public class TowerModule extends Module {
         if (!PlayerUtils.isMoving() || mc.thePlayer.isSneaking()) {
             return false;
         }
-        if (!(PlayerUtils.jumpKeyDown() || stage != 0 && ScaffoldModule.legitTicks != 0)) {
+        if (!(PlayerUtils.jumpKeyDown() || stage != 0 && ScaffoldClassicModule.legitTicks != 0)) {
             return false;
         }
         if (disableInLiquid.isToggled() && PlayerUtils.inLiquid()) {
@@ -137,18 +139,18 @@ public class TowerModule extends Module {
             diagonal = true;
         }
         if (mode == Mode.Vanilla) {
-            if (ScaffoldModule.jumpFacingForward.isToggled()) {
+            if (ScaffoldClassicModule.jumpFacingForward.isToggled()) {
                 if (stage == 0) {
                     if (mc.thePlayer.onGround) {
-                        if (ScaffoldModule.legitTicks == 0) {
+                        if (ScaffoldClassicModule.legitTicks == 0) {
                             stage = 1;
-                            ScaffoldModule.legitTicks = ScaffoldModule.legitMotion.isToggled() ? 5 : 1;
+                            ScaffoldClassicModule.legitTicks = ScaffoldClassicModule.legitMotion.isToggled() ? 5 : 1;
                         } else {
                             stage = 2;
                         }
                     }
                 } else if (stage == 1) {
-                    ScaffoldModule.delay = ScaffoldModule.legitTicks;
+                    ScaffoldClassicModule.delay = ScaffoldClassicModule.legitTicks;
                     stage = 2;
                 }
             }
@@ -284,9 +286,9 @@ public class TowerModule extends Module {
             default:
                 break;
         }
-        if (faceBack && ScaffoldModule.jumpFacingForward.isToggled()) {
+        if (faceBack && ScaffoldClassicModule.jumpFacingForward.isToggled()) {
             e.yaw = PlayerUtils.movementAngle() - 180.0f + RotationUtils.randomOffset();
-            ScaffoldModule.delay = 2;
+            ScaffoldClassicModule.delay = 2;
         }
     }
 
@@ -352,7 +354,7 @@ public class TowerModule extends Module {
             towering = true;
             slowedLeft = 0;
             if (mode == Mode.Vanilla) {
-                if (ScaffoldModule.jumpFacingForward.isToggled()) {
+                if (ScaffoldClassicModule.jumpFacingForward.isToggled()) {
                     PlayerUtils.setJump(true);
                     if (stage == 2) {
                         stage = 0;
@@ -360,7 +362,7 @@ public class TowerModule extends Module {
                     } else {
                         PlayerUtils.setJump(false);
                     }
-                    if (ScaffoldModule.legitMotion.isToggled() && diagonal && PlayerUtils.airTicks == 1L) {
+                    if (ScaffoldClassicModule.legitMotion.isToggled() && diagonal && PlayerUtils.airTicks == 1L) {
                         PlayerUtils.setForward(0.0f);
                         PlayerUtils.setStrafe(0.0f);
                     }
@@ -374,19 +376,19 @@ public class TowerModule extends Module {
                 slowedLeft = (int) slowedTicks.getInput();
             }
             stage = 0;
-            ScaffoldModule.resetKeepY();
+            ScaffoldClassicModule.resetKeepY();
         }
         if (slowedLeft > 0) {
             --slowedLeft;
             if (PlayerUtils.isMoving()) {
                 boolean slow = false;
-                if (ScaffoldModule.fastScaffold.jump) {
-                    if (PlayerUtils.perSpeedLevel(1.0) == 0.0 && ScaffoldModule.fastScaffold.canFastScaffold()) {
+                if (ScaffoldClassicModule.fastScaffold.jump) {
+                    if (PlayerUtils.perSpeedLevel(1.0) == 0.0 && ScaffoldClassicModule.fastScaffold.canFastScaffold()) {
                         PlayerUtils.multiplyMotion(0.4);
                     } else {
                         slow = true;
                     }
-                } else if (!skipSlowWithFastScaffold.isToggled() || !ScaffoldModule.fastScaffold.canFastScaffold()) {
+                } else if (!skipSlowWithFastScaffold.isToggled() || !ScaffoldClassicModule.fastScaffold.canFastScaffold()) {
                     slow = true;
                 }
                 if (slow) {

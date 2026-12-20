@@ -33,7 +33,7 @@ public final class ModuleManager {
     public static final List<Module> closet = new ArrayList<Module>();
     public static final List<Module> hudOrder = new ArrayList<Module>();
     private static final java.util.Set<String> CLOSET = new java.util.HashSet<String>(java.util.Arrays.asList(
-            "AutoClicker", "AimAssist", "Backtrack", "ClickAssist", "Hitbox", "Hit Select", "Jump Reset", "Reach", "Reduce",
+            "AutoClicker", "AimAssist", "Backtrack", "Scaffold", "ClickAssist", "Hitbox", "Hit Select", "Jump Reset", "Reach", "Reduce",
             "Velocity", "WTap", "Sprint", "AutoBlockin", "AutoTool", "Delay Remover", "FastMine", "FastPlace", "GhostHand",
             "NoRotate", "AntiBot", "Weather", "BreakProgress", "AutoRequeue", "AutoWho", "Bed Wars", "Sky Wars", "AntiCheat",
             "Chat Bypass", "Hit Particles", "Latency Alerts", "Chat Commands", "IRC"));
@@ -158,7 +158,7 @@ public final class ModuleManager {
             case "AutoTool": return new omg.depchaivl.ryause.module.player.AutoToolModule(key);
             case "AutoSwap": return new omg.depchaivl.ryause.module.player.AutoSwapModule(key);
             case "FastPlace": return new omg.depchaivl.ryause.module.player.FastPlaceModule(key);
-            case "Scaffold": return new omg.depchaivl.ryause.module.player.ScaffoldModule(key);
+            case "Scaffold": return new omg.depchaivl.ryause.module.scaffold.ScaffoldModule(key);
             case "Clutch Test": return new omg.depchaivl.ryause.module.player.ClutchTestModule(key);
             case "Tower": return new omg.depchaivl.ryause.module.player.TowerModule(key);
             case "Reach": return new omg.depchaivl.ryause.module.combat.ReachModule(key);

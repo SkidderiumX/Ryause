@@ -1,5 +1,7 @@
 package omg.depchaivl.ryause.module.player;
 
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
+
 import omg.depchaivl.ryause.util.PacketUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
 import omg.depchaivl.ryause.util.RotationUtils;
@@ -81,7 +83,7 @@ public class AntiFireballModule extends Module {
                 this.fireballs.removeIf(e -> mc.theWorld.getEntityByID(e.getEntityId()) == null);
             }
         }
-        if (Overlay.screenOpen() || disableWhileFlying.enabled && mc.thePlayer.capabilities.isFlying || disableWhileScaffold.enabled && ScaffoldModule.active) {
+        if (Overlay.screenOpen() || disableWhileFlying.enabled && mc.thePlayer.capabilities.isFlying || disableWhileScaffold.enabled && ScaffoldClassicModule.active) {
             pending = false;
             target = null;
             return;

@@ -487,6 +487,11 @@ public final class Hooks {
             ItemStack itemStack = SwapSlot.Scaffold.getItemStack();
             return itemStack == null ? Integer.valueOf(0) : itemStack;
         }
+        Module scaffoldMain = any("Scaffold");
+        if (scaffoldMain != null && scaffoldMain.spoofedSlot() != -1) {
+            ItemStack itemStack = mc.thePlayer.inventory.getStackInSlot(scaffoldMain.spoofedSlot());
+            return itemStack == null ? Integer.valueOf(0) : itemStack;
+        }
         Module autoTool = any("AutoTool");
         if (autoTool != null && autoTool.spoofedSlot() != -1 && toggled(autoTool, "Spoof item")) {
             ItemStack itemStack = mc.thePlayer.inventory.getStackInSlot(autoTool.spoofedSlot());
@@ -582,7 +587,7 @@ public final class Hooks {
                 m.onSendPacket(packet);
             }
         } else if (packet instanceof C07PacketPlayerDigging) {
-            String[] cancelling = {"NoSlow", "BedAura", "AutoPlace"};
+            String[] cancelling = {"NoSlow", "BedAura", "AutoPlace", "Scaffold"};
             for (String name : cancelling) {
                 if ((m = on(name)) != null && !m.onSendPacket(packet)) {
                     return false;
@@ -595,7 +600,7 @@ public final class Hooks {
                 TestModule.onDig((C07PacketPlayerDigging) packet);
             }
         } else if (packet instanceof C08PacketPlayerBlockPlacement) {
-            String[] cancelling = {"NoSlow", "BedAura", "AutoPlace", "FastPlace"};
+            String[] cancelling = {"NoSlow", "BedAura", "AutoPlace", "FastPlace", "Scaffold"};
             for (String name : cancelling) {
                 if ((m = on(name)) != null && !m.onSendPacket(packet)) {
                     return false;

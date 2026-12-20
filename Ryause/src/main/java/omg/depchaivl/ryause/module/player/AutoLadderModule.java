@@ -1,5 +1,7 @@
 package omg.depchaivl.ryause.module.player;
 
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
+
 import omg.depchaivl.ryause.util.BlockUtils;
 import omg.depchaivl.ryause.util.ItemUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
@@ -46,7 +48,7 @@ public class AutoLadderModule extends Module {
     public void onPreUpdate() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.isGamePaused() || mc.thePlayer.capabilities.isFlying || mc.thePlayer.capabilities.isCreativeMode || AutoBlockinModule.active
-                || ScaffoldModule.active) {
+                || ScaffoldClassicModule.active) {
             reset();
             return;
         }

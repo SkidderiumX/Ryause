@@ -10,7 +10,7 @@ import omg.depchaivl.ryause.module.ModuleManager;
 import omg.depchaivl.ryause.module.SettingsModule;
 import omg.depchaivl.ryause.module.combat.KillAuraModule;
 import omg.depchaivl.ryause.module.player.BedAuraModule;
-import omg.depchaivl.ryause.module.player.ScaffoldModule;
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
 import omg.depchaivl.ryause.module.world.AntiBotModule;
@@ -246,7 +246,7 @@ public class LagRangeModule extends Module {
         if (delayClose.isAtMin() && delayFar.isAtMin()) {
             return false;
         }
-        if (ScaffoldModule.active) {
+        if (ScaffoldClassicModule.active) {
             return false;
         }
         if (mc.thePlayer.capabilities.allowFlying || disableAdventure.isToggled() && PlayerUtils.isAdventure()) {

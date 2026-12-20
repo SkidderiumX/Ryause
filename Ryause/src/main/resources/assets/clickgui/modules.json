@@ -3942,8 +3942,8 @@
    }
   ]
  },
- {
-  "cls": "R339",
+  {
+  "cls": "RS2",
   "name": "Scaffold",
   "category": "player",
   "enabled": false,
@@ -3953,6 +3953,21 @@
   "lite": true,
   "failed": null,
   "settings": [
+   {
+    "t": "mode",
+    "name": "Mode",
+    "prefix": "",
+    "suffix": "",
+    "value": 0.0,
+    "min": 0.0,
+    "max": 1.0,
+    "step": 1.0,
+    "options": [
+     "Classic",
+     "Modern"
+    ],
+    "labels": null
+   },
    {
     "t": "slider",
     "name": "Motion",
@@ -4319,9 +4334,9 @@
     "name": "Tower",
     "value": false
    }
+  
   ]
- },
- {
+ },  {
   "cls": "R531",
   "name": "Tower",
   "category": "player",

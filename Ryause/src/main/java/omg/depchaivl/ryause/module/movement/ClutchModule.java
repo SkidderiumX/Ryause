@@ -3,7 +3,7 @@ package omg.depchaivl.ryause.module.movement;
 import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
 import omg.depchaivl.ryause.module.ModuleManager;
-import omg.depchaivl.ryause.module.player.ScaffoldModule;
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
 import omg.depchaivl.ryause.util.TimerUtils;
@@ -47,7 +47,7 @@ public class ClutchModule extends Module {
             return;
         }
 
-        ScaffoldModule scaffold = ScaffoldModule.instance;
+        ScaffoldClassicModule scaffold = ScaffoldClassicModule.instance;
         if (scaffold == null) {
             throw new IllegalStateException("Clutch requires the Scaffold module");
         }
@@ -95,7 +95,7 @@ public class ClutchModule extends Module {
     private void releaseScaffold() {
         this.conditionTimer.clear();
         if (this.enabledScaffold) {
-            ScaffoldModule scaffold = ScaffoldModule.instance;
+            ScaffoldClassicModule scaffold = ScaffoldClassicModule.instance;
             if (scaffold != null && scaffold.isEnabled()) {
                 scaffold.disable();
             }

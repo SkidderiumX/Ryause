@@ -10,7 +10,7 @@ import omg.depchaivl.ryause.module.ModuleManager;
 import omg.depchaivl.ryause.module.player.AutoBlockinModule;
 import omg.depchaivl.ryause.module.player.AutoLadderModule;
 import omg.depchaivl.ryause.module.player.BedAuraModule;
-import omg.depchaivl.ryause.module.player.ScaffoldModule;
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
 import omg.depchaivl.ryause.module.render.DamageTagsModule;
 import omg.depchaivl.ryause.module.render.TargetHudModule;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
@@ -303,7 +303,7 @@ public class KillAuraModule extends Module {
     private static boolean smoothReturn() {
         Minecraft mc = mc();
         if (!rotationSmoothing.isAtMin() && (mc.objectMouseOver == null || mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.MISS)
-                && !ScaffoldModule.active && !AutoBlockinModule.active && AutoLadderModule.target == null && BedAuraModule.target == null) {
+                && !ScaffoldClassicModule.active && !AutoBlockinModule.active && AutoLadderModule.target == null && BedAuraModule.target == null) {
             ItemStack itemStack = mc.thePlayer.getHeldItem();
             Item item = itemStack == null ? null : itemStack.getItem();
             if (item != null) {
@@ -756,7 +756,7 @@ public class KillAuraModule extends Module {
                 if (ItemUtils.isSword(mc.thePlayer.inventory.getStackInSlot(p.getSlotId()))) {
                     KeyBinding.setKeyBindState(mc.gameSettings.keyBindUseItem.getKeyCode(), false);
                     badSwapTicks = 1;
-                } else if (rightDown() && !ScaffoldModule.active) {
+                } else if (rightDown() && !ScaffoldClassicModule.active) {
                     ItemStack itemStack = mc.thePlayer.inventory.getStackInSlot(PacketUtils.previousServerSlot);
                     if (itemStack != null && itemStack.getItem() instanceof ItemSword) {
                         KeyBinding.setKeyBindState(mc.gameSettings.keyBindUseItem.getKeyCode(), true);
@@ -930,7 +930,7 @@ public class KillAuraModule extends Module {
             setTarget(null);
             return;
         }
-        if (ScaffoldModule.active && ScaffoldModule.autoSwap.isToggled() && PacketUtils.slotPost != mc.thePlayer.inventory.currentItem) {
+        if (ScaffoldClassicModule.active && ScaffoldClassicModule.autoSwap.isToggled() && PacketUtils.slotPost != mc.thePlayer.inventory.currentItem) {
             setTarget(null);
             return;
         }
@@ -1085,7 +1085,7 @@ public class KillAuraModule extends Module {
     }
 
     private static boolean slotFree(boolean attack) {
-        return ScaffoldModule.pauseForKillAura() && BedAuraModule.allowsKillAura(attack);
+        return ScaffoldClassicModule.pauseForKillAura() && BedAuraModule.allowsKillAura(attack);
     }
 
     private static boolean dropWindowItems(S30PacketWindowItems p) {

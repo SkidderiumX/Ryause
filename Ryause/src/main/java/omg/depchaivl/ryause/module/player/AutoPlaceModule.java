@@ -1,5 +1,7 @@
 package omg.depchaivl.ryause.module.player;
 
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
+
 import omg.depchaivl.ryause.client.Chat;
 import omg.depchaivl.ryause.event.MotionEvent;
 import omg.depchaivl.ryause.module.Category;
@@ -286,7 +288,7 @@ public class AutoPlaceModule extends Module {
 
     public static void renderCount() {
         if (showBlockCount == null || !showBlockCount.isToggled() || countText == null || AutoBlockinModule.percentText != null
-                || ScaffoldModule.countText != null || FastPlaceModule.countText() != null) {
+                || ScaffoldClassicModule.countText != null || FastPlaceModule.countText() != null) {
             return;
         }
         Minecraft mc = mc();
