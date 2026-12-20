@@ -139,12 +139,16 @@ public class ScaffoldModule extends Module {
             Module previous = this.lastMode == 1 ? this.modern : this.classic;
             MinecraftForge.EVENT_BUS.unregister(previous);
             previous.onDisable();
+            previous.enabled = false;
             this.delegateRegistered = false;
         }
         this.lastMode = current;
         if (wasEnabled) {
             Module next = this.active();
             MinecraftForge.EVENT_BUS.register(next);
+            // Delegates are never enable()d (that would list them as separate modules);
+            // set the flag directly so their isEnabled() checks (Modern getRotations/input) pass.
+            next.enabled = true;
             next.onEnable();
             this.delegateRegistered = true;
         }
@@ -156,6 +160,7 @@ public class ScaffoldModule extends Module {
         Module delegate = this.active();
         MinecraftForge.EVENT_BUS.register(delegate);
         this.delegateRegistered = true;
+        delegate.enabled = true;
         delegate.onEnable();
     }
 
@@ -167,6 +172,7 @@ public class ScaffoldModule extends Module {
             this.delegateRegistered = false;
         }
         delegate.onDisable();
+        delegate.enabled = false;
     }
 
     @Override
