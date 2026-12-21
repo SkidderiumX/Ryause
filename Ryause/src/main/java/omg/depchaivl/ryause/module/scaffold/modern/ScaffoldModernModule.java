@@ -10,7 +10,9 @@ import omg.depchaivl.ryause.module.Module;
 import omg.depchaivl.ryause.module.backtrack.GroupSetting;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
+import omg.depchaivl.ryause.util.FakeRotation;
 import omg.depchaivl.ryause.util.PlayerUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.util.RenderUtils;
 import omg.depchaivl.ryause.util.RotationUtils;
 import net.minecraft.block.Block;
@@ -50,6 +52,13 @@ import java.util.Arrays;
 public class ScaffoldModernModule extends Module {
     public static ScaffoldModernModule instance;
     private boolean rotationsValid;
+    // Fake rotation visuals, copied from Classic: the mode starts when this
+    // delegate first sends rotations after being enabled.
+    private SliderSetting fakeRotationSetting;
+    private FakeRotation fakeRotation = FakeRotation.None;
+    private final TimerUtils startTimer = new TimerUtils();
+    private float startPitch;
+    private boolean fakeStarted;
 
     /** Raven InputState equivalent, backed by the live movement input. */
     private static final class InputState {
@@ -275,6 +284,8 @@ public class ScaffoldModernModule extends Module {
         this.registerSetting(alwaysSprint = new ButtonSetting("Sprint", false));
         this.registerSetting(editPosition = new ButtonSetting("Edit position"));
         this.registerSetting(debugMode = new SliderSetting("Debug", "", "", 0, 0, 3, 1, DEBUG_OPTIONS, null));
+        this.registerSetting(fakeRotationSetting = new SliderSetting("Rotation (fake)", "", "", 0, 0, 3, 1,
+                new String[]{"None", "Smooth", "Forward", "Spin"}, null));
         // Raven closetModule: handled by the CLOSET set in ModuleManager (Scaffold Test added there).
         guiUpdate();
     }
@@ -291,6 +302,7 @@ public class ScaffoldModernModule extends Module {
         rotationSentThisTick = false;
         rotationSentLastTick = false;
         movementFixActive = false;
+        fakeStarted = false;
         resetMovementState();
         cardinalSide = 1;
         sprintSuppressed = false;
@@ -318,6 +330,7 @@ public class ScaffoldModernModule extends Module {
         hasSwapped = false;
         rotationsValid = false;
         movementFixActive = false;
+        fakeStarted = false;
         if (sprintSuppressed) {
             KeyBinding.setKeyBindState(mc.gameSettings.keyBindSprint.getKeyCode(),
                     sprintWasPressed || ScaffoldUtils.isBindDown(mc.gameSettings.keyBindSprint));
@@ -560,6 +573,8 @@ public class ScaffoldModernModule extends Module {
 
     @Override
     public void guiUpdate() {
+        int fakeIndex = (int) Math.max(0, Math.min(FakeRotation.values().length - 1, Math.round(fakeRotationSetting.getInput())));
+        fakeRotation = FakeRotation.values()[fakeIndex];
         tellyOnJump.visibility = () -> tellyMode.getInput() != 0;
         editPosition.visibility = () -> showBlocks.isToggled();
         boolean keepYEnabled = keepMode.getInput() != 0;
@@ -1571,6 +1586,26 @@ public class ScaffoldModernModule extends Module {
         rotationsValid = true;
 
         movementFixActive = true;
+        if (!fakeStarted) {
+            startTimer.reset();
+            startPitch = mc.thePlayer.rotationPitch;
+            fakeStarted = true;
+        }
+    }
+
+    @Override
+    public FakeRotation fakeRotation() {
+        return fakeRotation;
+    }
+
+    @Override
+    public long fakeRotationStart() {
+        return startTimer.get();
+    }
+
+    @Override
+    public float fakeRotationStartPitch() {
+        return startPitch;
     }
 
     @Override
