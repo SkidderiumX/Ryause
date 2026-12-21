@@ -6,6 +6,14 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
 ## 2026-12-21
 
+### Workspace
+- Folder renamed `OpenB4` → `Ryause`
+  (`C:\Users\dinhv\IdeaProjects\Ryause`); OpenCode session moved along with it,
+  context preserved. Absolute paths fixed in `Git_AIO.bat` and the Discord
+  Bot `HOSTING.md` example; tracked archives (`*.7z`, bot zip) restored from
+  git after the move. Client build, bot tests (28) and launcher build all
+  re-verified green at the new path.
+
 ### OpenB4 (client, `Apple`)
 - Added `AGENTS.md` (workspace context window + per-project source guide +
   working rules) and this `Changelogs.md`. Docs only, no code change.

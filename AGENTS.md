@@ -18,7 +18,7 @@ root repo). All repos are AGPL-3.0 (`LICENSE` in each).
 
 | Repo (path) | Branch / HEAD | Remote | Role |
 | --- | --- | --- | --- |
-| `.` (OpenB4) | `Apple` @ latest commit (see `git log`) | Codeberg `origin` (u20+), GitHub `github` (SkidderiumX/Ryause) | Workspace root + client source is in `Ryause/` (see below) |
+| `.` (Ryause, formerly OpenB4) | `Apple` @ latest commit (see `git log`) | Codeberg `origin` (u20+), GitHub `github` (SkidderiumX/Ryause) | Workspace root (`C:\Users\dinhv\IdeaProjects\Ryause`, renamed from `OpenB4` on 2026-12-21; session kept via session-move) + client source is in `Ryause/` (see below) |
 | `Ryause Official Site` | `main` @ `82f409a` | github.com/SkidderiumX/Ryause-Official-Site | Static site + Supabase Discord login, deployed via GitHub Pages |
 | `Ryause Official Profile` | `main` @ `29367c3` | github.com/SkidderiumX/Ryause-Official-Profiles | Official profile catalogue (`index.json` + `profiles/*.json`) |
 | `Ryause Community Profiles` | `main` @ `7dbe57d` | github.com/SkidderiumX/Ryause-Community-Profiles | Community profile catalogue (PR submissions) |

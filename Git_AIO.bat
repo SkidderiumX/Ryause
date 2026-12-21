@@ -9,7 +9,7 @@ echo Current directory: %CD%
 :: Verify we're in a git repo root
 if not exist .git (
     echo Error: Not a git repository root.
-    echo Expected location: C:\Users\dinhv\IdeaProjects\OpenB4
+    echo Expected location: C:\Users\dinhv\IdeaProjects\Ryause
     pause
     exit /b 1
 )
