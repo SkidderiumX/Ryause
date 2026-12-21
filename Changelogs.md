@@ -1,0 +1,72 @@
+# Changelogs
+
+Workspace changelog, newest first. One dated entry per repo touched in a task:
+what changed and why, with commit hashes. (The big Dec 1–19 history dump lives
+in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
+
+## 2026-12-21
+
+### OpenB4 (client, `Apple`)
+- Added `AGENTS.md` (workspace context window + per-project source guide +
+  working rules) and this `Changelogs.md`. Docs only, no code change.
+- Earlier today: Animations Test ported from OpenAstolfo (`d8c6b31`);
+  Modern scaffold fake rotations copied from Classic (`54b1d99`);
+  unified Clutch (Classic/Modern switcher) merged and pushed (`71da201`);
+  unified Scaffold committed (`e65504b`) + Modern rotation fix (`5225105`).
+- Still uncommitted: watermark/title tag `b1` → `b2`
+  (`gui/Watermark.java`, `gui/ClickGui.java`).
+
+### Ryause Launcher (`main`)
+- Fixed Forge library downloads: `-universal` jar + per-group maven bases +
+  multi-mirror fallbacks (`e61c874`, history rewritten clean).
+- Fixed Mojang library `rules` semantics (present ⇒ start disallowed);
+  macOS-only lwjgl entries no longer included on Windows (`4e29584`).
+- Put the vanilla client jar on the Forge classpath (FML deobfuscator fix)
+  (`49e4e6e`).
+- OptiFine is now bundled by default (not optional): BMCLAPI mirror,
+  SHA-256 verified, toggle removed (`e7d44c3`, README fix `9a4a73c`).
+- Fixed download hash verification by length (SHA-1 Mojang / SHA-256 payloads)
+  (`17e5584`).
+
+## 2026-12-20
+
+### OpenB4 (client, `Apple`)
+- Unified Scaffold: removed standalone Scaffold + Scaffold Test, Scaffold2
+  renamed to Scaffold with Classic/Modern Mode slider (`e65504b`).
+- Classic scaffold gained Modern's editable block-count position
+  (Edit position screen; included in `e65504b`).
+- Unified Clutch merged and pushed to `github/Apple` (`71da201`).
+
+### Ryause Launcher (`main`)
+- Created. egui launcher: Release/Beta channels, Forge manual install
+  (1.8.9 installer has no headless client mode), OptiFine, custom mods,
+  live log with search + Info/Warn/Error filters, RAM/Java settings,
+  Microsoft account manager (`ff3a89c`), initial Forge URL/install fix
+  (`6295b31`).
+
+### Ryause Versions (`main`)
+- Created with `release.json`/`beta.json` manifests and payload releases
+  (`release-122026+11`, `beta-122026+1`) (`f5995a5`, license `8260c78`).
+
+## 2026-12-19
+
+### OpenB4 (client, `Apple`)
+- Backtrack: original deleted, BacktrackTest renamed to Backtrack
+  (incl. `MiauMath` → `BacktrackMath`) (`11a3fa3`).
+- Ticket Bot submodule pointer bumped to its AGPL license commit (`dee6460`).
+- `Build.bat` / `Buildbeta.bat` / `Git_AIO.bat` helpers added (`9ef72b2`).
+- Changelog report generated (`a945bf6`, updated `7399d0b`).
+- All local commits pushed to `github/Apple` (`7399d0b..71da201` on Dec 20
+  push for the clutch merge).
+
+## 2026-12-01 – 2026-12-14 (summary; details in CHANGES-SINCE-2026-12-01.md)
+
+- **OpenB4**: Discord badge, account-manager fix, Clutch Test port,
+  Miau tri-mode Backtrack port, community profile browser, License (`fa8ad47`–`3e70489`).
+- **Official Site**: download button, Discord login (PKCE → Supabase Auth),
+  AGPL license (`d86514b`, `d90056e`, `d6f7cd1`, `82f409a`).
+- **Community Profiles**: repo created with starter catalogue (`2015fb9`), license (`7dbe57d`).
+- **Official Profile**: LuckyViEn profile (`ac4b065`), license (`29367c3`).
+- **Discord Bot**: bot created (catalogues/uploads/review + Supabase schema),
+  hosting guide, Docker CI, emoji fix, `query:all`, license (`cc83a85`–`13d2148` after rebase).
+- **Ticket Bot submodule**: added (`6564f07`), AGPL license commit locally (`93360d6`).
