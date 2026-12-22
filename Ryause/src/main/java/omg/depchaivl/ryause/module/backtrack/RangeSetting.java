@@ -62,7 +62,8 @@ public class RangeSetting extends Setting {
 
     private double snap(double value) {
         double clamped = Math.max(this.min, Math.min(this.max, value));
-        return Math.round(clamped / this.step) * this.step;
+        // Round the snapped value too: 90 * 0.1 is 9.000000000000002 in binary FP.
+        return Math.round(Math.round(clamped / this.step) * this.step * 1000.0) / 1000.0;
     }
 
     public String getDisplay() {
@@ -70,6 +71,9 @@ public class RangeSetting extends Setting {
     }
 
     private static String format(double value) {
-        return value == Math.floor(value) ? Long.toString((long) value) : Double.toString(value);
+        // Values loaded from profiles may carry FP residue (9.0000000004);
+        // round to 3 decimals like SliderSetting so integers print cleanly.
+        double d = Math.round(value * 1000.0) / 1000.0;
+        return d == Math.floor(d) ? Long.toString((long) d) : Double.toString(d);
     }
 }

@@ -4,6 +4,14 @@ Workspace changelog, newest first. One dated entry per repo touched in a task:
 what changed and why, with commit hashes. (The big Dec 1–19 history dump lives
 in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
+## 2026-12-22
+
+### OpenB4 (client, `Apple`)
+- Fixed Backtrack Normal-mode range display showing FP residue like
+  `9.0000000004`: `RangeSetting.snap()` now rounds the snapped value and
+  `format()` rounds to 3 decimals (like `SliderSetting`), so integral
+  values print cleanly. Build successful; committed locally (see git log).
+
 ## 2026-12-21
 
 ### Workspace
