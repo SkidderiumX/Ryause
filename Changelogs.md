@@ -7,6 +7,13 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 ## 2026-12-22
 
 ### OpenB4 (client, `Apple`)
+- Removed the Animations Test module entirely (module class, `RAN`
+  modules.json entry, factory case) and reverted its mixin hooks:
+  `MixinItemRenderer` block/swing redirects and transform helpers are gone
+  (Scaffold spoof-cancel injects kept), `MixinEntityLivingBase` swing-speed
+  inject removed. Build verified; committed locally (see git log).
+
+### OpenB4 (client, `Apple`)
 - Fixed Backtrack Normal-mode range display showing FP residue like
   `9.0000000004`: `RangeSetting.snap()` now rounds the snapped value and
   `format()` rounds to 3 decimals (like `SliderSetting`), so integral

@@ -90,8 +90,7 @@ Notable modules: **Backtrack** (tri-mode Miau port, `module/backtrack`, formerly
 BacktrackTest), **Scaffold** (`module/scaffold` switcher: Classic = original
 Scaffold+Snap, Modern = raven-bS port with fake rotations + editable block-count
 position), **Clutch** (`module/clutch` switcher: Classic enables Scaffold on
-falls, Modern = Breeze port), **Animations Test** (`module/render`, OpenAstolfo
-port via `MixinItemRenderer` redirect + swing-speed mixin).
+falls, Modern = Breeze port).
 
 Build: `Ryause\Build.bat` (= `gradlew build`), `Ryause\Buildbeta.bat`
 (`gradlew buildBeta`). Outputs: `build/libs/clickgui-1.0.0-dev.jar` (dev),
