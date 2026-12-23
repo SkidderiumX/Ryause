@@ -7,6 +7,14 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 ## 2026-12-22
 
 ### OpenB4 (client, `Apple`)
+- Animations Test re-ported from OpenExpo (`Expo.module.impl.visual.Animations`)
+  after the Astolfo version was removed: global rotation/scale/offset at render
+  start (covers digging/item-use too), BLOCK modes (1.7/Smooth/Spin/Stab/Swong/
+  Wood/Sigma/Rhys/Chill/Exhibition/Komorebi/Allah), Expo EAT/BOW transforms,
+  no-rotations-effect, no-equip-reset, and the Expo swing-speed formula.
+  Committed locally (see git log).
+
+### OpenB4 (client, `Apple`)
 - Removed the Animations Test module entirely (module class, `RAN`
   modules.json entry, factory case) and reverted its mixin hooks:
   `MixinItemRenderer` block/swing redirects and transform helpers are gone
