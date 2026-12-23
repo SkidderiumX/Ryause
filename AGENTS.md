@@ -98,6 +98,10 @@ Build: `Ryause\Build.bat` (= `gradlew build`), `Ryause\Buildbeta.bat`
 (`gradlew buildBeta`). Outputs: `build/libs/clickgui-1.0.0-dev.jar` (dev),
 `Ryause-Build/<MMddyy>/Ryause-<MMddyy>+<n>.jar` (release),
 `Beta-builds/<MMddyy>/Ryause-Beta-<MMddyy>+<n>.jar` (beta).
+Workspace-root `Compress-Builds.ps1` (daily Scheduled Task "Ryause Compress
+Builds", 00:05) zips yesterday's build folders into `<channel>/archive/` and,
+on the 1st, rolls last month's daily zips into `<yyyy-MM>-release|beta.zip`;
+supports `-DryRun`, `-Date`, `-RootDir`, `-InstallTask`/`-UninstallTask`.
 
 ### 2.2 `Ryause Official Site/` — website
 

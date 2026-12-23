@@ -6,6 +6,15 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
 ## 2026-12-23
 
+### Workspace
+- Added `Compress-Builds.ps1` (workspace root) + daily Scheduled Task
+  "Ryause Compress Builds" (00:05): zips yesterday's `Ryause-Build`/
+  `Beta-builds` folders into `<channel>/archive/<MMddyy>.zip` and removes the
+  originals; on the 1st it rolls last month's daily zips into
+  `<yyyy-MM>-release|beta.zip`. Verified in a sandbox (daily + monthly +
+  idempotent rerun) and dry-run against the real workspace; committed
+  locally (see git log).
+
 ### OpenB4 (client, `Apple`)
 - Fixed Animations Test startup crash: the no-equip-reset `@ModifyVariable`
   on `ItemRenderer.transformFirstPersonItem` used `index = 0`, which is
