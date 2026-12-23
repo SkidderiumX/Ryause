@@ -290,7 +290,7 @@ public class ClickGui extends GuiScreen {
     }
 
     protected String getTag() {
-        return "b1";
+        return "b2";
     }
 
     @Override
