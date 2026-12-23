@@ -122,8 +122,8 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
         }
     }
 
-    /** Expo no-equip-reset: zero the equip progress passed to transformFirstPersonItem. */
-    @ModifyVariable(method = "transformFirstPersonItem", at = @At("HEAD"), argsOnly = true, index = 0)
+    /** Expo no-equip-reset: zero the equip progress passed to transformFirstPersonItem. Index 1 = first arg (0 is `this`). */
+    @ModifyVariable(method = "transformFirstPersonItem", at = @At("HEAD"), argsOnly = true, index = 1)
     private float clickgui$animEquipReset(float f) {
         AnimationsTestModule mod = AnimationsTestModule.instance;
         return mod != null && mod.equipResetBlocked() ? 0.0f : f;
