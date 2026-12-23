@@ -6,6 +6,13 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
 ## 2026-12-23
 
+### OpenB4 (client, `Apple`)
+- Fixed Animations Test in-game crash: swing-speed inject ran at HEAD of
+  `getArmSwingAnimationEnd`, where the return value is still null — unboxing
+  it NPE'd every tick once the world loaded. Moved to RETURN (value computed
+  by vanilla, then scaled by Expo's formula). Build verified; committed
+  locally (see git log).
+
 ### Workspace
 - Added `Compress-Builds.ps1` (workspace root) + daily Scheduled Task
   "Ryause Compress Builds" (00:05): zips yesterday's `Ryause-Build`/

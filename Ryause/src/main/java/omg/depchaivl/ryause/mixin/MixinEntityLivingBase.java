@@ -19,8 +19,9 @@ public abstract class MixinEntityLivingBase {
         }
     }
 
-    /** Animations Test swing speed (OpenExpo: GetArmSwingAnimationEndEvent formula). */
-    @Inject(method = "getArmSwingAnimationEnd", at = @At("HEAD"), cancellable = true)
+    /** Animations Test swing speed (OpenExpo: GetArmSwingAnimationEndEvent formula).
+     *  At RETURN, not HEAD: the vanilla return value must exist before it can be scaled. */
+    @Inject(method = "getArmSwingAnimationEnd", at = @At("RETURN"), cancellable = true)
     private void clickgui$animationsSwingSpeed(CallbackInfoReturnable<Integer> cir) {
         AnimationsTestModule mod = AnimationsTestModule.instance;
         if ((Object) this instanceof EntityPlayerSP && mod != null && mod.isEnabled()) {
