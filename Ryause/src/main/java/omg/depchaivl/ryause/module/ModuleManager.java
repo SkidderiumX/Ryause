@@ -294,10 +294,23 @@ public final class ModuleManager {
         return m != null && m.isEnabled() ? m : null;
     }
 
+    private static final java.util.Set<String> missingSettingsSeen = new java.util.HashSet<String>();
+
+    /**
+     * Looks a setting up by name. A missing setting is a programming error, but throwing
+     * here kills the client thread mid-frame; instead log it once per (module, setting) and
+     * return a detached placeholder so the client keeps running and the bug stays visible.
+     */
     public static Setting setting(Module m, String name) {
         for (Setting s : m.getSettings()) {
             if (s.getName().equals(name)) return s;
         }
-        throw new IllegalStateException(m.getName() + " has no setting " + name);
+        String key = m.getName() + " " + name;
+        synchronized (missingSettingsSeen) {
+            if (missingSettingsSeen.add(key)) {
+                omg.depchaivl.ryause.client.Chat.print("&c[Dev] " + m.getName() + " has no setting " + name);
+            }
+        }
+        return new Setting(name);
     }
 }

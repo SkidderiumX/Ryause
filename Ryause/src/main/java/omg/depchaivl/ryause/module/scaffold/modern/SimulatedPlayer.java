@@ -768,7 +768,6 @@ public class SimulatedPlayer {
             try {
                 doBlockCollisions();
             } catch (Throwable var52) {
-                var52.printStackTrace();
             }
 
             boolean flag2 = isWet();
@@ -838,7 +837,6 @@ public class SimulatedPlayer {
                                 motionZ *= 0.4;
                             }
                         } catch (Throwable var11) {
-                            var11.printStackTrace();
                         }
                     }
                 }

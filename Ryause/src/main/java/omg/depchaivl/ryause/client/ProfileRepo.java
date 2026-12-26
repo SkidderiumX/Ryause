@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import omg.depchaivl.ryause.gui.Console;
+import omg.depchaivl.ryause.util.Executor;
 import net.minecraft.client.Minecraft;
 
 import java.io.ByteArrayOutputStream;
@@ -182,7 +183,7 @@ public final class ProfileRepo {
         }
         error = null;
         final String source = repo;
-        Thread thread = new Thread(new Runnable() {
+        Executor.POOL.execute(new Runnable() {
             @Override
             public void run() {
                 try {
@@ -205,9 +206,7 @@ public final class ProfileRepo {
                     busy = false;
                 }
             }
-        }, "Ryause-Profile-Index");
-        thread.setDaemon(true);
-        thread.start();
+        });
     }
 
     /** Recomputes installed/update state for every catalogue entry. Cheap, main thread only. */
@@ -280,7 +279,7 @@ public final class ProfileRepo {
         downloading.add(p.file);
         p.install = Install.DOWNLOADING;
         final String source = repo;
-        Thread thread = new Thread(new Runnable() {
+        Executor.POOL.execute(new Runnable() {
             @Override
             public void run() {
                 boolean success = false;
@@ -347,9 +346,7 @@ public final class ProfileRepo {
                     }
                 });
             }
-        }, "Ryause-Profile-Download");
-        thread.setDaemon(true);
-        thread.start();
+        });
     }
 
     public static void list() {
