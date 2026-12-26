@@ -23,7 +23,7 @@ root repo). All repos are AGPL-3.0 (`LICENSE` in each).
 | `Ryause Official Profile` | `main` @ `29367c3` | github.com/SkidderiumX/Ryause-Official-Profiles | Official profile catalogue (`index.json` + `profiles/*.json`) |
 | `Ryause Community Profiles` | `main` @ `7dbe57d` | github.com/SkidderiumX/Ryause-Community-Profiles | Community profile catalogue (PR submissions) |
 | `Ryause Discord Bot` | `main` @ `13d2148` | github.com/SkidderiumX/Ryause-Discord-Bot | Python discord.py bot (catalogues, uploads, review), live on Railway |
-| `Ryause Launcher` | `main` @ `9a4a73c` | github.com/SkidderiumX/Ryause-Launcher | Rust/egui launcher (Release/Beta channels, MSA login) |
+| `Ryause Launcher` | **deleted locally 2026-12-26** (source safe on GitHub) | github.com/SkidderiumX/Ryause-Launcher | Rust/egui launcher (Release/Beta channels, MSA login); clone to restore |
 | `Ryause Versions` | `main` @ `8260c78` | github.com/SkidderiumX/Ryause-Versions | Payload manifests (`release.json`, `beta.json`) + release jars |
 | `Ryause/Ticket/Bot` | submodule @ `93360d6` | github.com/discord-tickets/bot (upstream) | Ticket bot; pointer bumped locally, upstream has no write access |
 
@@ -154,7 +154,7 @@ cogs in `ryause_bot/cogs/` (`catalogue.py` = `/profiles official|community|refre
   project with the site (`lqkokegmgwtfilscrjay`); schema in `schema.sql`
   (already applied; bot is the only writer, anon can read approved rows).
 
-### 2.6 `Ryause Launcher/` — Rust launcher
+### 2.6 `Ryause Launcher/` — Rust launcher (deleted locally 2026-12-26, clone from GitHub to restore)
 
 `eframe`/egui GUI (`src/app.rs`), `reqwest` blocking. Modules:
 `config` (settings/accounts persistence), `manifest` (channel payloads),

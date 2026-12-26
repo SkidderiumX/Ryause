@@ -6,6 +6,13 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
 ## 2026-12-26
 
+### Workspace
+- `Ryause Launcher/` deleted locally by the owner (compile too slow).
+  Source remains on GitHub (`main` @ `9a4a73c`); `AGENTS.md` §1/§2.6 updated.
+  Root commit `afb91ac` also removed the tracked archives
+  (`Ryause Discord Bot.zip`, `Ryause.7z`, `me.7z`) and the Ticket Bot
+  submodule (`Ryause/Ticket/Bot`).
+
 ### OpenB4 (client, `Apple`)
 - Source audit improvements (batches A + B + item 13): HUD fade ramp deduped
   in `Module`; missing-setting lookup logs once instead of throwing;
