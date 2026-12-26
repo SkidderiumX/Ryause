@@ -25,6 +25,7 @@ root repo). All repos are AGPL-3.0 (`LICENSE` in each).
 | `Ryause Discord Bot` | `main` @ `13d2148` | github.com/SkidderiumX/Ryause-Discord-Bot | Python discord.py bot (catalogues, uploads, review), live on Railway |
 | `Ryause Launcher` | **deleted locally 2026-12-26** (source safe on GitHub) | github.com/SkidderiumX/Ryause-Launcher | Rust/egui launcher (Release/Beta channels, MSA login); clone to restore |
 | `Ryause Versions` | `main` @ `8260c78` | github.com/SkidderiumX/Ryause-Versions | Payload manifests (`release.json`, `beta.json`) + release jars |
+| `Ryause Docs` | `main` @ `80853b2` | github.com/SkidderiumX/Ryause-Docs | Documentation site (modules/script API/how-to/FAQ), GitHub Pages |
 | `Ryause/Ticket/Bot` | submodule @ `93360d6` | github.com/discord-tickets/bot (upstream) | Ticket bot; pointer bumped locally, upstream has no write access |
 
 - **Uncommitted right now:** `Ryause/gui/Watermark.java` + `ClickGui.java`

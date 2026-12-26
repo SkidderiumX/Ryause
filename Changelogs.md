@@ -6,6 +6,14 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
 ## 2026-12-26
 
+### Ryause Docs (`main`)
+- Created the documentation site (new sub-repo, `80853b2`): minimal dark
+  static site with Home, Modules (all 116 modules / 935 settings generated
+  from `modules.json`, live search), Script API (19 events, packets,
+  `ScriptDefaults` helpers, safety), How-to (install/launcher/profiles/
+  accounts/scripts/console/building/publishing) and FAQ pages. Generator
+  scripts kept in `tools/` for regeneration.
+
 ### Workspace
 - `Ryause Launcher/` deleted locally by the owner (compile too slow).
   Source remains on GitHub (`main` @ `9a4a73c`); `AGENTS.md` §1/§2.6 updated.
