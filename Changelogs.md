@@ -6,6 +6,25 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
 ## 2026-12-26
 
+### Ryause Launcher (`main`, new local reference `68360ad`)
+- Rewrote the launcher in Java 8 (Swing, zero external dependencies) in
+  `Ryause Launcher/src/main/java/dev/ryause/launcher/`; build with
+  `build.bat`/`build.sh` → `build/RyauseLauncher.jar`. Replaces the Rust/egui
+  launcher at the owner's request.
+- Features: Release/Beta payload from Ryause-Versions (SHA-256 verified),
+  Forge 1.8.9-11.15.1.2318 + vanilla setup, bundled OptiFine 1.8.9 HD U I7,
+  automatic Temurin **JDK 8** install (Adoptium API) when no Java 8 is found,
+  RAM min/max, Java/game args, mod list (enable/disable/delete/add), Modrinth
+  search + install (1.8.9 Forge), skin changer (PNG upload / reset via Mojang
+  API for Microsoft accounts), Microsoft + offline accounts, and a Logs view
+  with Info/Warn/Error filters, search, auto-scroll and a command console
+  (incl. `! <text>` → game stdin).
+- Verified on the installed JRE 8: manifest fetch, Modrinth search/files,
+  payload download hash, OptiFine sync, JDK 8 install, Forge/libraries/assets
+  download, full game launch (Forge + OptiFine + Ryause.jar loaded) and the
+  `stop` console command. Not verified: Microsoft login and skin upload (need
+  an Azure Client ID / account), Modrinth install write to the real mods dir.
+
 ### Ryause Docs (`main`)
 - Created the documentation site (new sub-repo, `80853b2`): minimal dark
   static site with Home, Modules (all 116 modules / 935 settings generated

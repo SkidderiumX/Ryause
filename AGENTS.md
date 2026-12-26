@@ -9,7 +9,7 @@ first, then the per-project source guide, then the working rules at the end.
 
 **What this is:** the Ryause project — a Minecraft 1.8.9 Forge cheat client
 ("Ryause b2") plus its surrounding ecosystem: marketing/login website, profile
-catalogues served from GitHub, a Discord bot, a Rust launcher with version
+catalogues served from GitHub, a Discord bot, a Java Swing launcher with version
 payloads, and a ticket-bot submodule. Everything lives under one workspace
 folder as **separate git repositories** (nested repos are git-ignored by the
 root repo). All repos are AGPL-3.0 (`LICENSE` in each).
@@ -23,7 +23,7 @@ root repo). All repos are AGPL-3.0 (`LICENSE` in each).
 | `Ryause Official Profile` | `main` @ `29367c3` | github.com/SkidderiumX/Ryause-Official-Profiles | Official profile catalogue (`index.json` + `profiles/*.json`) |
 | `Ryause Community Profiles` | `main` @ `7dbe57d` | github.com/SkidderiumX/Ryause-Community-Profiles | Community profile catalogue (PR submissions) |
 | `Ryause Discord Bot` | `main` @ `13d2148` | github.com/SkidderiumX/Ryause-Discord-Bot | Python discord.py bot (catalogues, uploads, review), live on Railway |
-| `Ryause Launcher` | **deleted locally 2026-12-26** (source safe on GitHub) | github.com/SkidderiumX/Ryause-Launcher | Rust/egui launcher (Release/Beta channels, MSA login); clone to restore |
+| `Ryause Launcher` | `main` @ `68360ad` (new local repo, 2026-12-26) | none yet (old Rust repo: github.com/SkidderiumX/Ryause-Launcher) | Java 8 Swing launcher (Release/Beta channels, Forge 1.8.9 + OptiFine, JDK 8 auto-install, Modrinth, skin changer, log console) |
 | `Ryause Versions` | `main` @ `8260c78` | github.com/SkidderiumX/Ryause-Versions | Payload manifests (`release.json`, `beta.json`) + release jars |
 | `Ryause Docs` | `main` @ `80853b2` | github.com/SkidderiumX/Ryause-Docs | Documentation site (modules/script API/how-to/FAQ), GitHub Pages |
 | `Ryause/Ticket/Bot` | submodule @ `93360d6` | github.com/discord-tickets/bot (upstream) | Ticket bot; pointer bumped locally, upstream has no write access |
@@ -155,32 +155,30 @@ cogs in `ryause_bot/cogs/` (`catalogue.py` = `/profiles official|community|refre
   project with the site (`lqkokegmgwtfilscrjay`); schema in `schema.sql`
   (already applied; bot is the only writer, anon can read approved rows).
 
-### 2.6 `Ryause Launcher/` — Rust launcher (deleted locally 2026-12-26, clone from GitHub to restore)
+### 2.6 `Ryause Launcher/` — Java launcher (rewritten from Rust on 2026-12-26)
 
-`eframe`/egui GUI (`src/app.rs`), `reqwest` blocking. Modules:
-`config` (settings/accounts persistence), `manifest` (channel payloads),
-`download` (SHA-1 for Mojang / SHA-256 for payloads, by hash length),
-`mc` (vanilla 1.8.9 + Forge), `auth` (MSA code flow on
-`http://127.0.0.1:32145/callback` → Xbox Live → XSTS → Minecraft profile),
-`launch` (Java detect, mods sync, process spawn + log streaming), `log`
-(level classification).
+Pure Java 8 Swing app, **zero external dependencies** (no Gradle/Maven; hand-written
+`Json.java` + `Http.java`). Package `dev.ryause.launcher`, sources under
+`src/main/java/dev/ryause/launcher/`:
 
-- Channels: Release/Beta manifests from Ryause-Versions; payload jar cached
-  under `<config>/versions/<channel>/<id>/`, installed as `mods/Ryause.jar`.
-- Forge 1.8.9 has **no headless client installer** (`--installClient` doesn't
-  exist in installer 1.7.7): the launcher extracts `install_profile.json`'s
-  `versionInfo` + embedded universal jar from the installer into
-  `versions/1.8.9-forge1.8.9-11.15.1.2318-1.8.9/`. The vanilla client jar must
-  be on the classpath (Forge inherits it) or FML's deobfuscator fails.
-- Library `rules` follow Mojang semantics (present ⇒ start disallowed, last
-  match wins); download fallbacks span Forge maven / Mojang libraries / Central.
-- OptiFine 1.8.9 HD U I7 is **bundled by default**: downloaded from the BMCLAPI
-  mirror (`/optifine/1.8.9/HD_U/I7`), SHA-256 verified, unless already in `mods/`.
-- Build: `cargo build --release` (exe is locked while running — build to
-  `target-fixed<N>` dirs, all gitignored). Tests: `cargo test`.
-- MS login needs a user-supplied Azure **Application (client) ID** (Settings);
-  there is intentionally no shipped secret. Accounts (incl. refresh tokens)
-  live in `%APPDATA%\RyauseLauncher\accounts.json`.
+| Class | Role |
+| --- | --- |
+| `App` | Swing GUI: Play / Accounts / Mods / Skins / Logs / Settings tabs, background workers, launcher console commands (`help`, `launch`, `stop`, `channel`, `refresh`, `ram`, `java-args`, `game-args`, `jdk install`, `mods`, `clear`, `! <text>` → game stdin) |
+| `Config` | `config.json` + `accounts.json` in `%APPDATA%\RyauseLauncher` (Linux/macOS `~/.config/ryause-launcher`), constants for manifests/Forge/OptiFine |
+| `Manifest` | `release.json` / `beta.json` from Ryause-Versions; payload cached at `<config>/versions/<channel>/<id>/client.jar`, installed as `mods/Ryause.jar` |
+| `Minecraft` | vanilla 1.8.9 + Forge 11.15.1.2318 (extracts `install_profile.json` `versionInfo` + universal jar; vanilla client jar on classpath; library rules/natives/assets; maven fallbacks) |
+| `JavaManager` | Java 8 detect; **auto-installs Temurin JDK 8** (not JRE) from the Adoptium API into `<config>/jdk8/`; arg splitter |
+| `Launch` | syncs payload + bundled OptiFine (BMCLAPI, SHA-256) into `mods/`, builds the java command (java args, RAM, game args), spawns and streams stdout/stderr, exposes stdin for console |
+| `Auth` | MSA browser OAuth on `127.0.0.1:32145/callback` → XBL → XSTS → MC profile, offline UUIDs, skin upload/reset (`/minecraft/profile/skins`, Microsoft accounts only) |
+| `Mods` | lists/toggles (`.jar.disabled`)/deletes/adds jars in `mods/` |
+| `Modrinth` | searches Modrinth for `versions:1.8.9` + `categories:forge` mods and installs the newest file (SHA-1) |
+| `Log`, `Json`, `Http` | level classification (Info/Warn/Error), JSON parse/write, HTTP + SHA-1/SHA-256 downloads |
+
+- Build: `build.bat` / `build.sh` → `javac --release 8` (or `-source/-target 1.8` on JDK 8) → `build/RyauseLauncher.jar` (`Main-Class: dev.ryause.launcher.App`), run `java -jar build/RyauseLauncher.jar`.
+- Same on-disk layout as the Rust launcher (`%APPDATA%\RyauseLauncher\...`), so old configs/accounts/game dir still load.
+- MS login still needs a user-supplied Azure **Application (client) ID** in Settings; redirect URI `http://127.0.0.1:32145/callback`.
+- OptiFine 1.8.9 HD U I7 is bundled by default (BMCLAPI mirror, SHA-256 verified) unless a jar starting with `optifine` is already in `mods/`.
+- Verified on the installed JRE 8 (2026-12-26): full launch of Forge + OptiFine + Ryause.jar with an offline account, log filters, console commands (`help`, `stop`), JDK 8 auto-install.
 
 ### 2.7 `Ryause Versions/` — launcher payloads
 
@@ -207,7 +205,7 @@ these via raw GitHub URLs (5-minute cache).
 ## 3. Working rules (always)
 
 1. **Always build after code changes** and keep it green:
-   client `Ryause\Build.bat`, launcher `cargo build` (+ `cargo test`),
+   client `Ryause\Build.bat`, launcher `Ryause Launcher\build.bat` (or `build.sh`),
    bot `python -m unittest discover -s tests -t .`, site = local serve + console check.
 2. **Always commit** the finished change locally (small, focused commits with
    a short body explaining *why*). Push only when the task says to push, and
