@@ -78,6 +78,15 @@ public final class Hooks {
         return ModuleManager.get(name);
     }
 
+    // Typed hot-path accessors (avoid repeated string lookups in render/rotation paths).
+    private static omg.depchaivl.ryause.module.scaffold.ScaffoldModule scaffoldModule() {
+        return omg.depchaivl.ryause.module.scaffold.ScaffoldModule.instance;
+    }
+
+    private static omg.depchaivl.ryause.module.combat.KillAuraModule killAuraModule() {
+        return omg.depchaivl.ryause.module.combat.KillAuraModule.instance;
+    }
+
     public static String renderString(String s) {
         if (s == null) {
             return null;
@@ -107,6 +116,19 @@ public final class Hooks {
         }
     }
 
+    /**
+     * Modules whose onPreUpdate() runs before the motion packet, in dispatch order.
+     * Hitbox/AntiFireball sit between the two halves (they use onPreUpdateAlways).
+     * Keep new pre-update modules here — a name missing from this list never fires.
+     */
+    private static final String[] PRE_UPDATE_ORDER = {
+            "Displace", "KillAura", "Scaffold", "SafeWalk", "NoSlow",
+            "BedAura", "AutoRod", "Long Jump", "InvManager", "WoolWars", "Clutch", "AutoClicker", "AutoRequeue",
+            "AutoWho", "Lag Range", "Limbo", "AutoLadder", "Water Bucket", "WTap", "Sprint"
+    };
+    /** Index in PRE_UPDATE_ORDER where the onPreUpdateAlways modules run (after NoSlow). */
+    private static final int PRE_UPDATE_ALWAYS_AT = 5;
+
     private static void preUpdate() {
         Hypixel.tick();
         PlayerUtils.onPlayerUpdate();
@@ -114,16 +136,12 @@ public final class Hooks {
         if ((m = on("Chat Commands")) != null) {
             ChatCommands.tick();
         }
-        String[] enabledOrder = {"Displace", "KillAura", "Scaffold", "SafeWalk", "NoSlow"};
-        for (String name : enabledOrder) {
-            if ((m = on(name)) != null) m.onPreUpdate();
-        }
-        if ((m = any("Hitbox")) != null) m.onPreUpdateAlways();
-        if ((m = any("AntiFireball")) != null) m.onPreUpdateAlways();
-        String[] enabledOrder2 = {"BedAura", "AutoRod", "Long Jump", "InvManager", "WoolWars", "Clutch", "AutoClicker", "AutoRequeue",
-                "AutoWho", "Lag Range", "Limbo", "AutoLadder", "Water Bucket", "WTap", "Sprint"};
-        for (String name : enabledOrder2) {
-            if ((m = on(name)) != null) m.onPreUpdate();
+        for (int i = 0; i < PRE_UPDATE_ORDER.length; i++) {
+            if (i == PRE_UPDATE_ALWAYS_AT) {
+                if ((m = any("Hitbox")) != null) m.onPreUpdateAlways();
+                if ((m = any("AntiFireball")) != null) m.onPreUpdateAlways();
+            }
+            if ((m = on(PRE_UPDATE_ORDER[i])) != null) m.onPreUpdate();
         }
         if (ScriptManager.events != null) {
             ScriptEvents.preUpdate();
@@ -333,7 +351,7 @@ public final class Hooks {
             if (tower != null && !tower.allowsSafeWalk()) {
                 return false;
             }
-            Module scaffold = any("Scaffold");
+            Module scaffold = scaffoldModule();
             if (scaffold != null && scaffold.stopsOnEdge()) {
                 return true;
             }
@@ -479,7 +497,7 @@ public final class Hooks {
 
     private static Object spoofedItem() {
         Module autoSwap = any("AutoSwap");
-        Module scaffold = any("Scaffold");
+        Module scaffold = scaffoldModule();
         if (autoSwap != null && toggled(autoSwap, "Spoof item") && SwapSlot.Scaffold.slot != -1 && scaffold != null && scaffold.isScaffolding()) {
             if (SwapSlot.Scaffold.slot == mc.thePlayer.inventory.currentItem) {
                 return null;
@@ -487,7 +505,7 @@ public final class Hooks {
             ItemStack itemStack = SwapSlot.Scaffold.getItemStack();
             return itemStack == null ? Integer.valueOf(0) : itemStack;
         }
-        Module scaffoldMain = any("Scaffold");
+        Module scaffoldMain = scaffoldModule();
         if (scaffoldMain != null && scaffoldMain.spoofedSlot() != -1) {
             ItemStack itemStack = mc.thePlayer.inventory.getStackInSlot(scaffoldMain.spoofedSlot());
             return itemStack == null ? Integer.valueOf(0) : itemStack;
@@ -803,7 +821,7 @@ public final class Hooks {
     }
 
     private static boolean cancelsKnockback() {
-        Module scaffold = any("Scaffold");
+        Module scaffold = scaffoldModule();
         if (scaffold == null || !scaffold.isScaffolding()) {
             return false;
         }

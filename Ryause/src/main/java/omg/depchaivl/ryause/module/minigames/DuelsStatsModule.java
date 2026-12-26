@@ -93,10 +93,6 @@ public class DuelsStatsModule extends Module {
         } else {
             stats = c.stats;
             ago = " (" + age(c) + " ago)";
-            try {
-                Thread.sleep(100L);
-            } catch (InterruptedException ignored) {
-            }
         }
         if (looking.getAndSet(false)) {
             Chat.raw("");

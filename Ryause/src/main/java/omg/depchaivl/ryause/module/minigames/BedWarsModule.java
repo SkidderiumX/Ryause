@@ -463,15 +463,22 @@ public class BedWarsModule extends Module {
     }
 
     private static void findBedLater() {
+        // Deadline loop instead of fixed sleeps: retries findBed() at +1s and
+        // +3.5s, but exits as soon as the bed is found or the world unloads.
         try {
             Thread.sleep(1000L);
             findBed();
-            if (ownBed != null || mc().theWorld == null) {
-                return;
+            if (ownBed == null && mc().theWorld != null) {
+                long deadline = System.currentTimeMillis() + 2500L;
+                while (System.currentTimeMillis() < deadline && ownBed == null && mc().theWorld != null) {
+                    Thread.sleep(100L);
+                }
+                if (ownBed == null && mc().theWorld != null) {
+                    findBed();
+                }
             }
-            Thread.sleep(2500L);
-            findBed();
-        } catch (InterruptedException ignored) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
         Module bedWars = ModuleManager.get("Bed Wars");
         if (ownBed == null && whitelistOwnBed.isToggled() && Hypixel.bedwars(2)) {
