@@ -4,6 +4,18 @@ Workspace changelog, newest first. One dated entry per repo touched in a task:
 what changed and why, with commit hashes. (The big Dec 1–19 history dump lives
 in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
+## 2026-12-26
+
+### OpenB4 (client, `Apple`)
+- Source audit improvements (batches A + B + item 13): HUD fade ramp deduped
+  in `Module`; missing-setting lookup logs once instead of throwing;
+  `printStackTrace` removed from emoji/simulation paths; ProfileRepo downloads
+  use the shared `Executor.POOL`; DuelsStats cache-hit sleep removed; BedWars
+  bed-retry uses a deadline loop with interrupt restore; pre-update dispatch
+  centralized into `PRE_UPDATE_ORDER` in `Hooks`; typed `instance` accessors
+  for Scaffold/KillAura hot paths in Hooks/RotationManager. Builds green;
+  committed locally (see git log).
+
 ## 2026-12-23
 
 ### OpenB4 (client, `Apple`)

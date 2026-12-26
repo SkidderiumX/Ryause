@@ -123,7 +123,9 @@ public final class RotationManager {
     }
 
     private static Module scaffold() {
-        Module m = ModuleManager.get("Scaffold");
+        // Typed instance access (set in ScaffoldModule's constructor) instead of a
+        // string map lookup on every head-render/body update.
+        Module m = omg.depchaivl.ryause.module.scaffold.ScaffoldModule.instance;
         return m != null && m.isScaffolding() ? m : null;
     }
 
