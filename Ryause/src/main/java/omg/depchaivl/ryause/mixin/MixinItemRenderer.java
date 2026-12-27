@@ -312,7 +312,7 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
     private void clickgui$animBlockTransform(ItemRenderer self, float f, float g) {
         AnimationsTest2Module test2 = AnimationsTest2Module.instance;
         if (test2 != null && test2.isEnabled()) {
-            clickgui$syutoBlock(test2, f, g);
+            clickgui$syutoBlock(test2, f, clickgui$animSwing());
             return;
         }
         AnimationsTestModule mod = AnimationsTestModule.instance;
@@ -321,15 +321,19 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
             return;
         }
         this.blockTransformHandled = true;
-        float swing = MathHelper.sin(MathHelper.sqrt_float(g) * (float) Math.PI);
+        // Vanilla passes 0.0f as this call's second arg in the BLOCK branch; the real swing
+        // progress must come from the player (as Syuto's inject and Expo's source patch do),
+        // otherwise every swing-driven block animation evaluates sin(0) and stays frozen.
+        float swingProgress = clickgui$animSwing();
+        float swing = MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI);
         switch (mod.mode()) {
             case MODE_1_7:
                 // Expo hook's inline 1.7-style blocking pose (no transformFirstPersonItem call).
                 GlStateManager.translate(0.56f, -0.52f, -0.72f);
                 GlStateManager.translate(0.0f, -0.05f, 0.0f);
                 GlStateManager.rotate(45.0f, 0.0f, 1.0f, 0.0f);
-                float v21 = MathHelper.sin(g * g * (float) Math.PI);
-                float v22 = MathHelper.sin(MathHelper.sqrt_float(g) * (float) Math.PI);
+                float v21 = MathHelper.sin(swingProgress * swingProgress * (float) Math.PI);
+                float v22 = MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI);
                 GlStateManager.rotate(v21 * -20.0f, 0.0f, 1.0f, 0.0f);
                 GlStateManager.rotate(v22 * -20.0f, 0.0f, 0.0f, 1.0f);
                 GlStateManager.rotate(v22 * -80.0f, 1.0f, 0.0f, 0.0f);
@@ -384,7 +388,7 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
                 this.doBlockTransformations();
                 break;
             case SWONG:
-                this.transformFirstPersonItem(f / 2.0f, g);
+                this.transformFirstPersonItem(f / 2.0f, swingProgress);
                 GlStateManager.rotate(swing * 30.0f / 2.0f, -swing, -0.0f, 9.0f);
                 GlStateManager.rotate(swing * 40.0f, 1.0f, -swing / 2.0f, -0.0f);
                 clickgui$animTranslate(mod, 0.0, 0.2f, 0.0);
@@ -399,7 +403,7 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
                 clickgui$animTranslate(mod, 0.41f, -0.25, -0.5555557);
                 clickgui$animTranslate(mod, 0.0, 0.0, 0.0);
                 GlStateManager.rotate(35.0f, 0.0f, 1.5f, 0.0f);
-                float v16 = MathHelper.sin(g * g / 64.0f * (float) Math.PI);
+                float v16 = MathHelper.sin(swingProgress * swingProgress / 64.0f * (float) Math.PI);
                 GlStateManager.rotate(v16 * -5.0f, 0.0f, 0.0f, 0.0f);
                 GlStateManager.rotate(swing * -12.0f, 0.0f, 0.0f, 1.0f);
                 GlStateManager.rotate(swing * -65.0f, 1.0f, 0.0f, 0.0f);
@@ -407,7 +411,7 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
                 break;
             }
             case RHYS:
-                this.transformFirstPersonItem(f, g);
+                this.transformFirstPersonItem(f, swingProgress);
                 this.doBlockTransformations();
                 clickgui$animTranslate(mod, -0.3f, -0.1f, -0.0);
                 break;
@@ -416,7 +420,7 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
                 this.doBlockTransformations();
                 break;
             default:
-                this.transformFirstPersonItem(f, g);
+                this.transformFirstPersonItem(f, swingProgress);
                 break;
         }
     }

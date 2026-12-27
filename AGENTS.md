@@ -96,7 +96,9 @@ port: global offset/rotation/scale at render start, BLOCK/EAT/BOW redirects in
 `MixinItemRenderer`, swing-speed formula in `MixinEntityLivingBase`),
 **Animations Test 2** (`module/render`, Syuto animations v1.6 port: 20 BLOCK
 modes in the same `MixinItemRenderer` redirect — Test 2 owns block/scale/swing
-when enabled and Test 1 globals yield — Scale % and %-based swing-end).
+when enabled and Test 1 globals yield — Scale % and %-based swing-end; both
+tests' BLOCK animations use the player's real swing progress, not the vanilla
+BLOCK branch's constant `0.0f` second arg).
 
 Build: `Ryause\Build.bat` (= `gradlew build`), `Ryause\Buildbeta.bat`
 (`gradlew buildBeta`). Outputs: `build/libs/clickgui-1.0.0-dev.jar` (dev),

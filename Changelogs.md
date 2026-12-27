@@ -16,6 +16,14 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
   follows) and the swing-end inject in `MixinEntityLivingBase`; Animations
   Test globals/second-scale yield to Test 2. Factory case + `modules.json`
   entry added. Build green (`Build.bat`, 5m58s).
+- Fixed frozen block animations (Animations Test + Test 2): the vanilla BLOCK
+  branch passes `0.0f` as transformFirstPersonItem's second arg, which both
+  ports used as swing progress, so every swing-driven mode evaluated sin(0)
+  and stayed static during real block and KillAura/AutoBlock fake-block. The
+  BLOCK redirect now fetches the real swing progress from the player
+  (`clickgui$animSwing()`), matching Syuto's source inject. Rebuilt
+  (`Ryause-122726+3.jar`); fake-block reaches the branch via
+  `Hooks.getItemInUseCount`.
 
 ### Workspace
 - Added `tools/` (workspace root): `check-safe.bat`/`check-safe.ps1` +
