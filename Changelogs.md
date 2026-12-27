@@ -13,6 +13,9 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
   with clean logging. Verified 200s for index/login/auth.js/style.css.
 
 ### Ryause Docs (`main`)
+- Sidebar fixed: each category is now a single clickable heading (removed
+  the plain-heading + duplicate-link pair), and page/sidebar scrollbars are
+  slim dark themed instead of the chunky native bar (`f03e675`, live).
 - Every module card now includes **Purpose**, **How to use** and
   **Recommended settings** (category templates + hand-written specifics for
   Scaffold Classic/Modern, Backtrack modes, Clutch, KillAura, Animations
