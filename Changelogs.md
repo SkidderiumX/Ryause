@@ -6,6 +6,17 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
 ## 2026-12-27
 
+### Ryause client (`Apple`, local)
+- Ported Syuto's Animations mod (github.com/SyutoBestCoder/animations v1.6) as
+  **Animations Test 2** (`module/render/AnimationsTest2Module`, lite): 20 modes
+  (VANILLA…SLIDE, ROTATE kept mode-less like the source), Scale % (1–100,
+  default 100) and Swing speed % (1–100, default 1, source formula end 6..20).
+  Wired into the existing BLOCK redirect in `MixinItemRenderer` (Test 2 owns
+  block transform + pre-render scale when enabled, vanilla block pose still
+  follows) and the swing-end inject in `MixinEntityLivingBase`; Animations
+  Test globals/second-scale yield to Test 2. Factory case + `modules.json`
+  entry added. Build green (`Build.bat`, 5m58s).
+
 ### Workspace
 - Added `tools/` (workspace root): `check-safe.bat`/`check-safe.ps1` +
   `SafeCheck.java` + `stubs/.../ScriptManager.java` (BLOCKED stub). Compiles

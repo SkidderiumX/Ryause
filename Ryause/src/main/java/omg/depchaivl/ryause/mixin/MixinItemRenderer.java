@@ -1,6 +1,7 @@
 package omg.depchaivl.ryause.mixin;
 
 import omg.depchaivl.ryause.hook.Hooks;
+import omg.depchaivl.ryause.module.render.AnimationsTest2Module;
 import omg.depchaivl.ryause.module.render.AnimationsTestModule;
 import omg.depchaivl.ryause.module.scaffold.IMixinItemRenderer;
 import net.minecraft.client.Minecraft;
@@ -90,6 +91,9 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
     /** Expo hook start: rotation, scale and offset apply to every first-person path. */
     @Inject(method = "renderItemInFirstPerson", at = @At("HEAD"))
     private void clickgui$animGlobals(CallbackInfo ci) {
+        if (AnimationsTest2Module.active()) {
+            return;
+        }
         AnimationsTestModule mod = AnimationsTestModule.instance;
         if (mod == null || !mod.isEnabled()) {
             return;
@@ -105,6 +109,12 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
     @Inject(method = "renderItemInFirstPerson", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/ItemRenderer;renderItem(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/renderer/block/model/ItemCameraTransforms$TransformType;)V"))
     private void clickgui$animSecondScale(CallbackInfo ci) {
+        AnimationsTest2Module test2 = AnimationsTest2Module.instance;
+        if (test2 != null && test2.isEnabled()) {
+            float s = test2.scale();
+            GlStateManager.scale(s, s, s);
+            return;
+        }
         AnimationsTestModule mod = AnimationsTestModule.instance;
         if (mod != null && mod.isEnabled() && mod.mode() != AnimationsTestModule.Mode.NONE) {
             GlStateManager.scale(mod.scaleX(), mod.scaleY(), mod.scaleZ());
@@ -144,6 +154,155 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
     }
 
     /**
+     * Animations Test 2 (Syuto port): the source mod's mode switch, run in place of the
+     * vanilla transform. The following vanilla doBlockTransformations() still runs, exactly
+     * like the source inject-before-doBlock placement, so blockTransformHandled stays false.
+     */
+    private void clickgui$syutoBlock(AnimationsTest2Module mod, float f, float swingProgress) {
+        float sine = MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI);
+        float sqrtSwing = MathHelper.sqrt_float(swingProgress);
+        float sine1 = MathHelper.sin(swingProgress * swingProgress * (float) Math.PI);
+        switch (mod.mode()) {
+            case EXHIBITION:
+                GlStateManager.translate(0.0f, -0.1f, 0.0f);
+                this.transformFirstPersonItem(f / 2.0f, 0.0f);
+                GlStateManager.translate(0.1f, 0.4f, -0.1f);
+                GlStateManager.rotate(-sine * 30.0f, sine / 2.0f, 0.0f, 9.0f);
+                GlStateManager.rotate(-sine * 50.0f, 0.8f, sine / 2.0f, 0.0f);
+                break;
+            case SIGMA:
+                this.transformFirstPersonItem(f * 0.5f, 0.0f);
+                GlStateManager.rotate(-sine * 27.5f, -8.0f, 0.0f, 9.0f);
+                GlStateManager.rotate(-sine * 45.0f, 1.0f, sine / 2.0f, 0.0f);
+                GlStateManager.translate(-0.1f, 0.3f, 0.1f);
+                break;
+            case VANILLA:
+                GlStateManager.translate(0.0f, 0.05f, -0.1f);
+                this.transformFirstPersonItem(f, swingProgress);
+                break;
+            case PLAIN:
+                GlStateManager.translate(0.0f, 0.05f, 0.0f);
+                this.transformFirstPersonItem(f, 0.0f);
+                break;
+            case SPIN:
+                GlStateManager.rotate(mod.spin, 0.0f, 0.0f, -0.1f);
+                this.transformFirstPersonItem(f, 0.0f);
+                mod.spin = (float) -(System.currentTimeMillis() / 2L % 360L);
+                break;
+            case ETB:
+                GlStateManager.translate(0.0f, -0.1f, 0.0f);
+                this.transformFirstPersonItem(f, 0.0f);
+                GlStateManager.translate(0.1f, 0.4f, -0.1f);
+                GlStateManager.rotate(-sine * 35.0f, -8.0f, 0.0f, 9.0f);
+                GlStateManager.rotate(-sine * 70.0f, 1.5f, -0.4f, 0.0f);
+                break;
+            case DORTWARE: {
+                float altSine = MathHelper.sin(sqrtSwing * (float) Math.PI - 3.0f);
+                this.transformFirstPersonItem(f, 0.0f);
+                GlStateManager.rotate(-sine * 10.0f, 0.0f, 15.0f, 200.0f);
+                GlStateManager.rotate(-sine * 10.0f, 300.0f, sine / 2.0f, 1.0f);
+                GlStateManager.translate(3.4f, 0.3f, -0.4f);
+                GlStateManager.translate(-2.10f, -0.2f, 0.1f);
+                GlStateManager.rotate(altSine * 13.0f, -10.0f, -1.4f, -10.0f);
+                break;
+            }
+            case AVATAR:
+                GlStateManager.translate(0.56f, -0.52f, -0.71999997f);
+                GlStateManager.rotate(45.0f, 0.0f, 1.0f, 0.0f);
+                GlStateManager.rotate(sine1 * -20.0f, 0.0f, 1.0f, 0.0f);
+                GlStateManager.rotate(sine * -20.0f, 0.0f, 0.0f, 1.0f);
+                GlStateManager.rotate(sine * -40.0f, 1.0f, 0.0f, 0.0f);
+                GlStateManager.scale(0.4f, 0.4f, 0.4f);
+                break;
+            case SWONG:
+                this.transformFirstPersonItem(f / 2.0f, 0.0f);
+                GlStateManager.rotate(-sine * 20.0f, sine / 2.0f, 0.0f, 9.0f);
+                GlStateManager.rotate(-sine * 30.0f, 1.0f, sine / 2.0f, 0.0f);
+                break;
+            case SWANG:
+                this.transformFirstPersonItem(f / 2.0f, swingProgress);
+                GlStateManager.rotate(sine * 15.0f, -sine, 0.0f, 9.0f);
+                GlStateManager.rotate(sine * 40.0f, 1.0f, -sine / 2.0f, 0.0f);
+                break;
+            case SWANK:
+                this.transformFirstPersonItem(f / 2.0f, swingProgress);
+                GlStateManager.rotate(sine * 30.0f, -sine, 0.0f, 9.0f);
+                GlStateManager.rotate(sine * 40.0f, 1.0f, -sine, 0.0f);
+                break;
+            case STYLES:
+                this.transformFirstPersonItem(f, 0.0f);
+                GlStateManager.translate(-0.05f, 0.2f, 0.0f);
+                GlStateManager.rotate(-sine * 35.0f, -8.0f, 0.0f, 9.0f);
+                GlStateManager.rotate(-sine * 70.0f, 1.0f, -0.4f, 0.0f);
+                break;
+            case NUDGE: {
+                GlStateManager.translate(-0.1f, 0.09f, 0.0f);
+                GlStateManager.rotate(0.0f, -320.0f, 320.0f, 0.0f);
+                this.transformFirstPersonItem(0.0f, 1.0f);
+                float nudgeSine1 = MathHelper.sin(sqrtSwing * 3.0f);
+                float nudgeSine2 = MathHelper.sin(sqrtSwing * 4.9415927f);
+                GlStateManager.rotate(-nudgeSine1 * 60.0f, -90.0f, -nudgeSine2, 10.0f);
+                GlStateManager.rotate(-nudgeSine1 * 110.0f, 15.0f, nudgeSine2, 0.0f);
+                break;
+            }
+            case PUNCH:
+                this.transformFirstPersonItem(f, 0.0f);
+                GlStateManager.translate(0.1f, 0.2f, 0.3f);
+                GlStateManager.rotate(-sine * 30.0f, -5.0f, 0.0f, 9.0f);
+                GlStateManager.rotate(-sine * 10.0f, 1.0f, -0.4f, -0.5f);
+                break;
+            case SLIDE: {
+                GlStateManager.translate(-0.1f, 0.15f, 0.0f);
+                this.transformFirstPersonItem(0.0f, 0.0f);
+                float slideSine = MathHelper.sin(sqrtSwing * 2.9415927f);
+                GlStateManager.translate(-0.05f, 0.0f, 0.35f);
+                GlStateManager.rotate(-slideSine * 30.0f, -15.0f, slideSine, 10.0f);
+                GlStateManager.rotate(-slideSine * 70.0f, 5.0f, -slideSine, 0.0f);
+                break;
+            }
+            case JIGSAW:
+                GlStateManager.translate(0.56f, -0.42f, -0.71999997f);
+                GlStateManager.translate(0.1f * sine, 0.0f, -0.21999997f * sine);
+                GlStateManager.translate(0.0f, sine1 * -0.15f, 0.0f);
+                GlStateManager.rotate(sine1 * 45.0f, 0.0f, 1.0f, 0.0f);
+                GlStateManager.rotate(sine1 * -20.0f, 0.0f, 1.0f, 0.0f);
+                GlStateManager.rotate(sine * -20.0f, 0.0f, 0.0f, 1.0f);
+                GlStateManager.rotate(sine * -80.0f, 1.0f, 0.0f, 0.0f);
+                break;
+            case WIZZARD: {
+                float wizSine = MathHelper.sin(MathHelper.sqrt_float(swingProgress) * 3.1f);
+                this.transformFirstPersonItem(f / 3.0f, 0.0f);
+                GlStateManager.rotate(wizSine * 30.0f, wizSine / -1.0f, 1.0f, 0.0f);
+                GlStateManager.rotate(wizSine * 10.0f, -wizSine / -1.0f, 1.0f, 0.0f);
+                GlStateManager.translate(0.0f, 0.4f, 0.0f);
+                break;
+            }
+            case LENNOX: {
+                float lennoxSine = MathHelper.sin(MathHelper.sqrt_float(swingProgress) * 3.1f);
+                GlStateManager.translate(0.0f, 0.125f, -0.1f);
+                this.transformFirstPersonItem(f / 3.0f, 0.0f);
+                GlStateManager.rotate(-lennoxSine * (75.0f / 4.5f), lennoxSine / 3.0f, -2.4f, 5.0f);
+                GlStateManager.rotate(-lennoxSine * 75.0f, 1.5f, lennoxSine / 3.0f, 0.0f);
+                GlStateManager.rotate(lennoxSine * (72.5f / 2.25f), lennoxSine / 3.0f, -2.7f, 5.0f);
+                break;
+            }
+            case LUCKY: {
+                this.transformFirstPersonItem(0.0f, 0.0f);
+                float luckySine = MathHelper.sin(MathHelper.sqrt_float(swingProgress) * 0.3215927f);
+                GlStateManager.translate(-0.05f, 0.0f, 0.3f);
+                GlStateManager.rotate(-luckySine * (60.0f / 2.0f), -15.0f, 0.0f, 9.0f);
+                GlStateManager.rotate(-luckySine * 70.0f, 1.0f, -0.4f, 0.0f);
+                break;
+            }
+            case ROTATE:
+                // No case in the source switch: transform is skipped, vanilla block pose still applies.
+                break;
+            default:
+                break;
+        }
+    }
+
+    /**
      * BLOCK branch (ordinal 2): Expo mode sequences replace the vanilla
      * transform+doBlock pair; blockTransformHandled suppresses the vanilla
      * doBlockTransformations() that follows. NONE keeps vanilla behaviour.
@@ -151,6 +310,11 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
     @Redirect(method = "renderItemInFirstPerson", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/ItemRenderer;transformFirstPersonItem(FF)V", ordinal = 2))
     private void clickgui$animBlockTransform(ItemRenderer self, float f, float g) {
+        AnimationsTest2Module test2 = AnimationsTest2Module.instance;
+        if (test2 != null && test2.isEnabled()) {
+            clickgui$syutoBlock(test2, f, g);
+            return;
+        }
         AnimationsTestModule mod = AnimationsTestModule.instance;
         if (mod == null || !mod.isEnabled() || mod.mode() == AnimationsTestModule.Mode.NONE) {
             this.transformFirstPersonItem(f, g);
