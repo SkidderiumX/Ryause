@@ -6,6 +6,13 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
 ## 2026-12-26
 
+### Ryause Docs (`main`)
+- Every module card now includes **Purpose**, **How to use** and
+  **Recommended settings** (category templates + hand-written specifics for
+  Scaffold Classic/Modern, Backtrack modes, Clutch, KillAura, Animations
+  Test, lag/freeze/blink family, profiles Manager, etc.). Content lives in
+  `tools/docs_content.py` so regeneration preserves it (`7c7a0f2`, live).
+
 ### Ryause Launcher (`main`, new local reference `68360ad`)
 - Rewrote the launcher in Java 8 (Swing, zero external dependencies) in
   `Ryause Launcher/src/main/java/dev/ryause/launcher/`; build with
