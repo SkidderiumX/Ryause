@@ -24,6 +24,12 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
   (`clickgui$animSwing()`), matching Syuto's source inject. Rebuilt
   (`Ryause-122726+3.jar`); fake-block reaches the branch via
   `Hooks.getItemInUseCount`.
+- Animations Test gained all 16 Syuto-only modes from Animations Test 2
+  (VANILLA, ETB, DORTWARE, PLAIN, AVATAR, SWANG, SWANK, STYLES, NUDGE, PUNCH,
+  JIGSAW, ROTATE, LUCKY, WIZZARD, LENNOX, SLIDE), appended after the Expo modes
+  so saved indices don't remap. The Syuto GL sequence is now a shared
+  `clickgui$syutoSequence(Mode, ...)` helper used by both modules (spin state
+  moved to the mixin). Rebuilt (`Ryause-122726+4.jar`).
 
 ### Workspace
 - Added `tools/` (workspace root): `check-safe.bat`/`check-safe.ps1` +

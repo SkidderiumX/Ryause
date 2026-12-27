@@ -37,9 +37,6 @@ public class AnimationsTest2Module extends Module {
     public static AnimationsTest2Module instance;
     public static SliderSetting modeSetting, scaleSetting, swingSpeedSetting;
 
-    /** SPIN mode state, updated per frame exactly like the source mod's mixin field. */
-    public float spin;
-
     public AnimationsTest2Module(int key) {
         super("Animations Test 2", Category.render, key);
         this.lite = true;
