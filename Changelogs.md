@@ -30,6 +30,11 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
   so saved indices don't remap. The Syuto GL sequence is now a shared
   `clickgui$syutoSequence(Mode, ...)` helper used by both modules (spin state
   moved to the mixin). Rebuilt (`Ryause-122726+4.jar`).
+- Removed **Animations Test 2** (module, factory case, `modules.json` entry):
+  its Syuto modes already live in Animations Test via the shared sequence
+  helper, now keyed on `AnimationsTestModule.Mode` (overlap cases
+  EXHIBITION/SIGMA/SPIN/SWONG dropped from the helper; Test 1 globals/scale/
+  swing precedence branches removed). Rebuilt after removal.
 
 ### Workspace
 - Added `tools/` (workspace root): `check-safe.bat`/`check-safe.ps1` +

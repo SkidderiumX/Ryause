@@ -21,7 +21,7 @@ import omg.depchaivl.ryause.module.setting.SliderSetting;
  */
 public class AnimationsTestModule extends Module {
     /** Expo ModeSetting order: NONE, 1.7, SMOOTH, SPIN, STAB, SWONG, WOOD, SIGMA, RHYS, CHILL, EXHIBITION, KOMOREBI, ALLAH.
-     *  Appended after those (indices unchanged for saved settings): the Animations Test 2 (Syuto)
+     *  Appended after those (indices unchanged for saved settings): the Syuto
      *  modes Expo never had — VANILLA, ETB, DORTWARE, PLAIN, AVATAR, SWANG, SWANK, STYLES, NUDGE,
      *  PUNCH, JIGSAW, ROTATE, LUCKY, WIZZARD, LENNOX, SLIDE. */
     public enum Mode {

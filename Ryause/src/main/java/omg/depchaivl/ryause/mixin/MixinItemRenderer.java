@@ -1,7 +1,6 @@
 package omg.depchaivl.ryause.mixin;
 
 import omg.depchaivl.ryause.hook.Hooks;
-import omg.depchaivl.ryause.module.render.AnimationsTest2Module;
 import omg.depchaivl.ryause.module.render.AnimationsTestModule;
 import omg.depchaivl.ryause.module.scaffold.IMixinItemRenderer;
 import net.minecraft.client.Minecraft;
@@ -41,9 +40,6 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
 
     // --- Animations Test (OpenExpo port) state ---
     private boolean blockTransformHandled;
-
-    /** Syuto SPIN state, updated per frame exactly like the source mod's mixin field. */
-    private float clickgui$syutoSpin;
 
     /** One-shot flags set by Scaffold when it swaps to its spoofed item. */
     public boolean cancelUpdate;
@@ -94,9 +90,6 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
     /** Expo hook start: rotation, scale and offset apply to every first-person path. */
     @Inject(method = "renderItemInFirstPerson", at = @At("HEAD"))
     private void clickgui$animGlobals(CallbackInfo ci) {
-        if (AnimationsTest2Module.active()) {
-            return;
-        }
         AnimationsTestModule mod = AnimationsTestModule.instance;
         if (mod == null || !mod.isEnabled()) {
             return;
@@ -112,12 +105,6 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
     @Inject(method = "renderItemInFirstPerson", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/ItemRenderer;renderItem(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/renderer/block/model/ItemCameraTransforms$TransformType;)V"))
     private void clickgui$animSecondScale(CallbackInfo ci) {
-        AnimationsTest2Module test2 = AnimationsTest2Module.instance;
-        if (test2 != null && test2.isEnabled()) {
-            float s = test2.scale();
-            GlStateManager.scale(s, s, s);
-            return;
-        }
         AnimationsTestModule mod = AnimationsTestModule.instance;
         if (mod != null && mod.isEnabled() && mod.mode() != AnimationsTestModule.Mode.NONE) {
             GlStateManager.scale(mod.scaleX(), mod.scaleY(), mod.scaleZ());
@@ -157,28 +144,15 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
     }
 
     /**
-     * Animations Test 2 (Syuto port): the source mod's mode switch, run in place of the
-     * vanilla transform. The following vanilla doBlockTransformations() still runs, exactly
-     * like the source inject-before-doBlock placement, so blockTransformHandled stays false.
+     * Syuto sequences for the Animations Test modes appended from Syuto's mod: each runs in
+     * place of the vanilla transform; the caller then applies the vanilla block pose, exactly
+     * like the source mod's inject-before-doBlock placement.
      */
-    private void clickgui$syutoSequence(AnimationsTest2Module.Mode mode, float f, float swingProgress) {
+    private void clickgui$syutoSequence(AnimationsTestModule.Mode mode, float f, float swingProgress) {
         float sine = MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI);
         float sqrtSwing = MathHelper.sqrt_float(swingProgress);
         float sine1 = MathHelper.sin(swingProgress * swingProgress * (float) Math.PI);
         switch (mode) {
-            case EXHIBITION:
-                GlStateManager.translate(0.0f, -0.1f, 0.0f);
-                this.transformFirstPersonItem(f / 2.0f, 0.0f);
-                GlStateManager.translate(0.1f, 0.4f, -0.1f);
-                GlStateManager.rotate(-sine * 30.0f, sine / 2.0f, 0.0f, 9.0f);
-                GlStateManager.rotate(-sine * 50.0f, 0.8f, sine / 2.0f, 0.0f);
-                break;
-            case SIGMA:
-                this.transformFirstPersonItem(f * 0.5f, 0.0f);
-                GlStateManager.rotate(-sine * 27.5f, -8.0f, 0.0f, 9.0f);
-                GlStateManager.rotate(-sine * 45.0f, 1.0f, sine / 2.0f, 0.0f);
-                GlStateManager.translate(-0.1f, 0.3f, 0.1f);
-                break;
             case VANILLA:
                 GlStateManager.translate(0.0f, 0.05f, -0.1f);
                 this.transformFirstPersonItem(f, swingProgress);
@@ -186,11 +160,6 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
             case PLAIN:
                 GlStateManager.translate(0.0f, 0.05f, 0.0f);
                 this.transformFirstPersonItem(f, 0.0f);
-                break;
-            case SPIN:
-                GlStateManager.rotate(this.clickgui$syutoSpin, 0.0f, 0.0f, -0.1f);
-                this.transformFirstPersonItem(f, 0.0f);
-                this.clickgui$syutoSpin = (float) -(System.currentTimeMillis() / 2L % 360L);
                 break;
             case ETB:
                 GlStateManager.translate(0.0f, -0.1f, 0.0f);
@@ -216,11 +185,6 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
                 GlStateManager.rotate(sine * -20.0f, 0.0f, 0.0f, 1.0f);
                 GlStateManager.rotate(sine * -40.0f, 1.0f, 0.0f, 0.0f);
                 GlStateManager.scale(0.4f, 0.4f, 0.4f);
-                break;
-            case SWONG:
-                this.transformFirstPersonItem(f / 2.0f, 0.0f);
-                GlStateManager.rotate(-sine * 20.0f, sine / 2.0f, 0.0f, 9.0f);
-                GlStateManager.rotate(-sine * 30.0f, 1.0f, sine / 2.0f, 0.0f);
                 break;
             case SWANG:
                 this.transformFirstPersonItem(f / 2.0f, swingProgress);
@@ -313,11 +277,6 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
     @Redirect(method = "renderItemInFirstPerson", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/ItemRenderer;transformFirstPersonItem(FF)V", ordinal = 2))
     private void clickgui$animBlockTransform(ItemRenderer self, float f, float g) {
-        AnimationsTest2Module test2 = AnimationsTest2Module.instance;
-        if (test2 != null && test2.isEnabled()) {
-            clickgui$syutoSequence(test2.mode(), f, clickgui$animSwing());
-            return;
-        }
         AnimationsTestModule mod = AnimationsTestModule.instance;
         if (mod == null || !mod.isEnabled() || mod.mode() == AnimationsTestModule.Mode.NONE) {
             this.transformFirstPersonItem(f, g);
@@ -423,69 +382,69 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
                 this.doBlockTransformations();
                 break;
             // Syuto modes appended to Animations Test (see AnimationsTestModule.Mode):
-            // shared sequence with Animations Test 2, then the vanilla block pose as in the source.
+            // Syuto sequence, then the vanilla block pose as in the source mod.
             case VANILLA:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.VANILLA, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.VANILLA, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case ETB:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.ETB, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.ETB, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case DORTWARE:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.DORTWARE, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.DORTWARE, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case PLAIN:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.PLAIN, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.PLAIN, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case AVATAR:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.AVATAR, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.AVATAR, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case SWANG:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.SWANG, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.SWANG, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case SWANK:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.SWANK, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.SWANK, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case STYLES:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.STYLES, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.STYLES, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case NUDGE:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.NUDGE, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.NUDGE, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case PUNCH:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.PUNCH, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.PUNCH, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case JIGSAW:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.JIGSAW, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.JIGSAW, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case ROTATE:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.ROTATE, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.ROTATE, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case LUCKY:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.LUCKY, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.LUCKY, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case WIZZARD:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.WIZZARD, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.WIZZARD, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case LENNOX:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.LENNOX, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.LENNOX, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             case SLIDE:
-                clickgui$syutoSequence(AnimationsTest2Module.Mode.SLIDE, f, swingProgress);
+                clickgui$syutoSequence(AnimationsTestModule.Mode.SLIDE, f, swingProgress);
                 this.doBlockTransformations();
                 break;
             default:

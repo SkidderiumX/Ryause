@@ -94,12 +94,11 @@ position), **Clutch** (`module/clutch` switcher: Classic enables Scaffold on
 falls, Modern = Breeze port), **Animations Test** (`module/render`, OpenExpo
 port: global offset/rotation/scale at render start, BLOCK/EAT/BOW redirects in
 `MixinItemRenderer`, swing-speed formula in `MixinEntityLivingBase`; later
-gained Test 2's 16 Syuto-only modes appended after the Expo modes),
-**Animations Test 2** (`module/render`, Syuto animations v1.6 port: 20 BLOCK
-modes in the same `MixinItemRenderer` redirect — Test 2 owns block/scale/swing
-when enabled and Test 1 globals yield — Scale % and %-based swing-end; both
-tests' BLOCK animations use the player's real swing progress, not the vanilla
-BLOCK branch's constant `0.0f` second arg).
+gained Syuto's 16 modes appended after the Expo modes via the shared
+`clickgui$syutoSequence` helper. BLOCK animations use the player's real swing
+progress, not the vanilla BLOCK branch's constant `0.0f` second arg.
+Animations Test 2 (standalone Syuto port) was removed once its modes merged
+into Animations Test.)
 
 Build: `Ryause\Build.bat` (= `gradlew build`), `Ryause\Buildbeta.bat`
 (`gradlew buildBeta`). Outputs: `build/libs/clickgui-1.0.0-dev.jar` (dev),
