@@ -197,6 +197,10 @@ these via raw GitHub URLs (5-minute cache).
   have; a fresh clone can't fetch that commit until it's pushed to a fork.
 - `Ryause-Build/`, `Beta-builds/` — dated client jars (`<MMddyy>+<n>`), local only.
 - `ScriptDecrypting/` — utilities, not shipped.
+- `tools/` (workspace root) — `check-safe.bat`/`check-safe.ps1` +
+  `SafeCheck.java` + `stubs/`: offline `ScriptText.isSafe()` checker (compiles
+  the real client `ScriptText.java` against the `BLOCKED` stub; keep the stub
+  in sync with `ScriptManager.BLOCKED`).
 - Reference trees for ports: `raven-bS-beta-master` (Scaffold/Backtrack source),
   `OpenAstolfo` (Animations). Ports go into Ryause as native modules with
   Ryause lifecycle/settings/mixins — never paste upstream classes wholesale

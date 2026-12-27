@@ -4,6 +4,16 @@ Workspace changelog, newest first. One dated entry per repo touched in a task:
 what changed and why, with commit hashes. (The big Dec 1–19 history dump lives
 in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
+## 2026-12-27
+
+### Workspace
+- Added `tools/` (workspace root): `check-safe.bat`/`check-safe.ps1` +
+  `SafeCheck.java` + `stubs/.../ScriptManager.java` (BLOCKED stub). Compiles
+  the real `ScriptText.java` from the client sources against the stub and
+  runs `ScriptText.isSafe()` offline on script files (exit 1 if any blocked).
+  Verified: BowAimbot original + decrypted both `isSafe=true` (exit 0);
+  a `System.` test script correctly `false` (exit 1).
+
 ## 2026-12-26
 
 ### Workspace
