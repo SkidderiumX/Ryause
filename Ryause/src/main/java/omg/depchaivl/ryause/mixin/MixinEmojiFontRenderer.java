@@ -78,7 +78,6 @@ public abstract class MixinEmojiFontRenderer {
         try {
             cached = EmojiFontHelper.RECENT_STRINGS.get(text);
         } catch (ExecutionException e) {
-            e.printStackTrace();
             return;
         }
 

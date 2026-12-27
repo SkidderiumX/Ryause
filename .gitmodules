@@ -1,0 +1,3 @@
+[submodule "Ryause/Ticket/Bot"]
+	path = Ryause/Ticket/Bot
+	url = https://github.com/discord-tickets/bot.git

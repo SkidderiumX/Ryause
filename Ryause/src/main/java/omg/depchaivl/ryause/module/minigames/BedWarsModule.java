@@ -20,6 +20,7 @@ import omg.depchaivl.ryause.util.ItemUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
 import omg.depchaivl.ryause.util.RenderUtils;
 import omg.depchaivl.ryause.util.Strings;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.block.BlockBed;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -201,7 +202,8 @@ public class BedWarsModule extends Module {
     private static double dragonDistance = -1.0;
     private static int milkTicks;
     private static String milkText;
-    private static long lastParty, lastPing;
+    private static final TimerUtils partyTimer = new TimerUtils();
+    private static final TimerUtils pingTimer = new TimerUtils();
     private static final int DRAGON_COLOR = new Color(214, 91, 191).getRGB();
     private static final List<String> START_LINES = Arrays.asList("  Protect your bed", "  Select an ultimate", "  Collect Lucky Blocks",
             "  Become a Soul Collector", "  All generators are maxed!", "  Destroy the enemy bed and", "  Every few seconds brings a new");
@@ -359,7 +361,7 @@ public class BedWarsModule extends Module {
     public static void onGameStartChat(ClientChatReceivedEvent e, String s, boolean bedWars, boolean bedEsp, boolean autoWho) {
         for (String line : START_LINES) {
             if (!s.contains(line)) continue;
-            AutoWhoModule.bedWarsAt = System.currentTimeMillis();
+            AutoWhoModule.bedWarsTimer.reset();
             if (bedWars) {
                 reset();
                 for (Alert a : Alert.values()) {
@@ -461,15 +463,22 @@ public class BedWarsModule extends Module {
     }
 
     private static void findBedLater() {
+        // Deadline loop instead of fixed sleeps: retries findBed() at +1s and
+        // +3.5s, but exits as soon as the bed is found or the world unloads.
         try {
             Thread.sleep(1000L);
             findBed();
-            if (ownBed != null || mc().theWorld == null) {
-                return;
+            if (ownBed == null && mc().theWorld != null) {
+                long deadline = System.currentTimeMillis() + 2500L;
+                while (System.currentTimeMillis() < deadline && ownBed == null && mc().theWorld != null) {
+                    Thread.sleep(100L);
+                }
+                if (ownBed == null && mc().theWorld != null) {
+                    findBed();
+                }
             }
-            Thread.sleep(2500L);
-            findBed();
-        } catch (InterruptedException ignored) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
         Module bedWars = ModuleManager.get("Bed Wars");
         if (ownBed == null && whitelistOwnBed.isToggled() && Hypixel.bedwars(2)) {
@@ -500,13 +509,13 @@ public class BedWarsModule extends Module {
         String name = p.getDisplayName().getUnformattedText();
         String s = name + " " + a.text + " " + ChatCommands.distance(d, true);
         Chat.print(s);
-        if (sendPartyChat.isToggled() && now - lastParty > 1500L && Hypixel.onHypixel()) {
+        if (sendPartyChat.isToggled() && partyTimer.passed(1500L) && Hypixel.onHypixel()) {
             partyMessage = Chat.strip(Chat.color(s));
-            lastParty = now;
+            partyTimer.reset();
         }
-        if (shouldPing.isToggled() && now - lastPing > 1500L) {
+        if (shouldPing.isToggled() && pingTimer.passed(1500L)) {
             PlayerUtils.ping();
-            lastPing = now;
+            pingTimer.reset();
         }
         if (ScriptManager.events != null) {
             ScriptEvents.bedWarsAlert(a.name(), p);
@@ -544,7 +553,7 @@ public class BedWarsModule extends Module {
     private static void reset() {
         inGame = false;
         milkTicks = 0;
-        lastPing = 0;
+        pingTimer.clear();
         dragonDistance = -1.0;
         obsidianPlaced.clear();
         lastAlerts.clear();

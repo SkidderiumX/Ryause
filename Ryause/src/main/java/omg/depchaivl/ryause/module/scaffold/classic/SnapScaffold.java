@@ -1,4 +1,4 @@
-package omg.depchaivl.ryause.module.player;
+package omg.depchaivl.ryause.module.scaffold.classic;
 
 import omg.depchaivl.ryause.event.MotionEvent;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
@@ -18,7 +18,7 @@ import java.util.ArrayList;
 
 /**
  * Scaffold's Rotation "Snap": the cryptix Scaffold (a/wq) ported through the ScaffoldPort script.
- * While {@link #enabled()} ScaffoldModule hands its hooks to this class instead of running its own logic.
+ * While {@link #enabled()} ScaffoldClassicModule hands its hooks to this class instead of running its own logic.
  *
  * Profiles stay loadable both ways: "Snap" is past Rotation's compatMax, so it is saved as "Rotation (ext)" with the
  * last other rotation under "Rotation", and the "Snap ..." settings are new keys older builds ignore.
@@ -81,7 +81,7 @@ public final class SnapScaffold {
     public static final int SNAP_ROTATION = 6;
 
     public static boolean enabled() {
-        return ScaffoldModule.rotationSetting != null && (int) ScaffoldModule.rotationSetting.getInput() == SNAP_ROTATION;
+        return ScaffoldClassicModule.rotationSetting != null && (int) ScaffoldClassicModule.rotationSetting.getInput() == SNAP_ROTATION;
     }
 
     private static String fast() { return option(mode, MODES); }
@@ -411,8 +411,8 @@ public final class SnapScaffold {
         ItemStack held = mc.thePlayer.getHeldItem();
         BlockPos against = new BlockPos(sup[0], sup[1], sup[2]);
         if (mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, held, against, face, new Vec3(hit[0], hit[1], hit[2]))) {
-            PlayerUtils.swing(ScaffoldModule.silentSwing.isToggled(), true);
-            ScaffoldModule.markPlaced(against.offset(face));
+            PlayerUtils.swing(ScaffoldClassicModule.silentSwing.isToggled(), true);
+            ScaffoldClassicModule.markPlaced(against.offset(face));
             placeTimer = 10;
             placedThisTick = true;
         }

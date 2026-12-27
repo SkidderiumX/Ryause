@@ -73,8 +73,8 @@ public class SprintModule extends Module {
         } else if (omg.depchaivl.ryause.module.combat.WTapModule.reset && !omg.depchaivl.ryause.module.combat.WTapModule.silent.enabled) {
             omg.depchaivl.ryause.module.combat.WTapModule.reset = false;
             sprint = false;
-        } else if (omg.depchaivl.ryause.module.player.ScaffoldModule.active && !omg.depchaivl.ryause.module.player.TowerModule.vanillaTowering()
-                && !omg.depchaivl.ryause.module.player.ScaffoldModule.fastScaffold.canSprint()) {
+        } else if (omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule.active && !omg.depchaivl.ryause.module.player.TowerModule.vanillaTowering()
+                && !omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule.fastScaffold.canSprint()) {
             sprint = false;
         } else if (omg.depchaivl.ryause.module.ModuleManager.enabled("NoSlow") != null && (NoSlowModule.tickSlow != -1.0f
                 || NoSlowModule.disableSprint.isToggled() && NoSlowModule.useTicks > 0)) {
@@ -100,7 +100,7 @@ public class SprintModule extends Module {
     @Override
     public void onPreMotion(MotionEvent e) {
         if (disableBackwards.enabled && (mc().thePlayer.rotationYaw != e.yaw || mc().thePlayer.movementInput.moveForward > 0.0f)
-                && !omg.depchaivl.ryause.module.player.ScaffoldModule.active && PlayerUtils.direction(e).backward) {
+                && !omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule.active && PlayerUtils.direction(e).backward) {
             stopBackwards = true;
         }
     }

@@ -107,7 +107,7 @@ public class SpeedModule extends Module {
         if (current == Mode.VANILLA) {
             boost(e);
         } else if (current == Mode.FLOAT) {
-            if (omg.depchaivl.ryause.module.player.ScaffoldModule.active) {
+            if (omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule.active) {
                 waiting = true;
                 return;
             }

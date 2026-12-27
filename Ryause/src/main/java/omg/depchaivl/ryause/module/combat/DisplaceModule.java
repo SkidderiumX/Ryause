@@ -10,6 +10,7 @@ import omg.depchaivl.ryause.module.setting.SliderSetting;
 import omg.depchaivl.ryause.util.KeyUtils;
 import omg.depchaivl.ryause.util.MathUtils;
 import omg.depchaivl.ryause.util.PacketQueue;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.util.WorldUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
@@ -39,7 +40,7 @@ public class DisplaceModule extends Module {
     public static boolean rotate;
     private static boolean fromAimAssist;
     public static boolean queued;
-    public static long lastAt;
+    public static final TimerUtils lastTimer = new TimerUtils();
     public static boolean holding;
     private static int holdTicks;
     private static int blinkTicks;
@@ -47,7 +48,7 @@ public class DisplaceModule extends Module {
     private static int side = -1;
     private static EntityLivingBase lastTarget;
     private static boolean arrow;
-    private static long arrowAt;
+    private static final TimerUtils arrowTimer = new TimerUtils();
     private static double arrowX, arrowY, arrowZ, dirX, dirZ;
     private static final Random RANDOM = new Random();
 
@@ -126,7 +127,7 @@ public class DisplaceModule extends Module {
     }
 
     public static void clear() {
-        lastAt = 0L;
+        lastTimer.clear();
     }
 
     public static float offset() {
@@ -194,7 +195,7 @@ public class DisplaceModule extends Module {
         if (onlyKnockbackItems.isToggled() && n == 0) {
             return false;
         }
-        if (checkCooldown && (double) Math.abs(System.currentTimeMillis() - lastAt) < cooldown.getInput() * 1000.0 - 20.0) {
+        if (checkCooldown && (double) Math.abs(lastTimer.elapsed()) < cooldown.getInput() * 1000.0 - 20.0) {
             return false;
         }
         if (mode == Mode.Void && (side = (lastSide = WorldUtils.dropSide(entity, lastSide))) == -1) {
@@ -213,7 +214,7 @@ public class DisplaceModule extends Module {
         if (!Chat.inWorld()) {
             return;
         }
-        long l = System.currentTimeMillis() - arrowAt;
+        long l = arrowTimer.elapsed();
         if (l > 600L) {
             arrow = false;
             return;
@@ -324,7 +325,7 @@ public class DisplaceModule extends Module {
         } else if (source == 2) {
             queued = true;
         }
-        lastAt = System.currentTimeMillis();
+        lastTimer.reset();
     }
 
     @Override
@@ -358,7 +359,7 @@ public class DisplaceModule extends Module {
         arrowX = entity.posX + dirX * 0.8;
         arrowY = entity.posY + 1.2;
         arrowZ = entity.posZ + dirZ * 0.8;
-        arrowAt = System.currentTimeMillis();
+        arrowTimer.reset();
         arrow = true;
     }
 }

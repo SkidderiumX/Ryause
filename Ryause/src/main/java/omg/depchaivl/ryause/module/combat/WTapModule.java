@@ -1,6 +1,7 @@
 package omg.depchaivl.ryause.module.combat;
 
 import omg.depchaivl.ryause.util.PlayerUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.event.MotionEvent;
 import omg.depchaivl.ryause.client.Chat;
 import omg.depchaivl.ryause.module.Category;
@@ -23,7 +24,8 @@ public class WTapModule extends Module {
     public static ButtonSetting disableWhileChasing, playersOnly, silent;
     private static boolean pending;
     public static boolean reset;
-    private static long hitTime, lastReset;
+    private static final TimerUtils hitTimer = new TimerUtils();
+    private static final TimerUtils resetTimer = new TimerUtils();
 
     public WTapModule(int key) {
         super("WTap", Category.combat, key);
@@ -42,12 +44,11 @@ public class WTapModule extends Module {
     @Override
     public void onPreUpdate() {
         if (pending) {
-            long now = System.currentTimeMillis();
-            if ((double) (now - hitTime) < delayUntilReset.getInput() - 20.0) {
+            if ((double) hitTimer.elapsed() < delayUntilReset.getInput() - 20.0) {
                 return;
             }
             pending = false;
-            lastReset = now;
+            resetTimer.reset();
             reset = true;
         }
     }
@@ -84,11 +85,10 @@ public class WTapModule extends Module {
         if (chance.getInput() != 100.0 && !(Math.random() < chance.getInput() / 100.0)) {
             return;
         }
-        long now = System.currentTimeMillis();
-        if ((double) (now - lastReset) < delayBetweenReset.getInput() - 20.0) {
+        if ((double) resetTimer.elapsed() < delayBetweenReset.getInput() - 20.0) {
             return;
         }
-        hitTime = now;
+        hitTimer.reset();
         pending = true;
     }
 
@@ -109,7 +109,7 @@ public class WTapModule extends Module {
     @Override
     public boolean onSendPacket(net.minecraft.network.Packet<?> packet) {
         if (packet instanceof C0BPacketEntityAction && ((C0BPacketEntityAction) packet).getAction() == C0BPacketEntityAction.Action.START_SPRINTING) {
-            lastReset = System.currentTimeMillis() - 50L;
+            resetTimer.reset(-50L);
         }
         return true;
     }

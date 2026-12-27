@@ -19,6 +19,7 @@ import net.minecraft.network.play.server.S08PacketPlayerPosLook;
 import omg.depchaivl.ryause.client.BotCheck;
 import omg.depchaivl.ryause.hook.Hooks;
 import omg.depchaivl.ryause.util.PacketUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -58,7 +59,7 @@ public class JumpResetModule extends Module {
     private static final List<Packet<?>> held = new ArrayList<Packet<?>>();
     private static INetHandler heldHandler;
     /** System time the held S12 arrived; 0 while not holding. */
-    private static volatile long heldSince;
+    private static final TimerUtils holdTimer = new TimerUtils();
 
     public JumpResetModule(int key) {
         super("Jump Reset", Category.combat, key);
@@ -117,7 +118,7 @@ public class JumpResetModule extends Module {
         }
         List<Packet<?>> flush = null;
         synchronized (LOCK) {
-            if (heldSince != 0L) {
+            if (holdTimer.get() != 0L) {
                 if (packet instanceof S08PacketPlayerPosLook || packet instanceof S01PacketJoinGame || packet instanceof S07PacketRespawn) {
                     flush = drain();
                 } else {
@@ -128,7 +129,7 @@ public class JumpResetModule extends Module {
                     && ((S12PacketEntityVelocity) packet).getEntityID() == mc.thePlayer.getEntityId()
                     && PacketUtils.isKnockback((S12PacketEntityVelocity) packet) && !mc.thePlayer.onGround
                     && !mc.thePlayer.isBurning() && !badPotion() && target() != null) {
-                heldSince = System.currentTimeMillis();
+                holdTimer.reset();
                 heldHandler = handler;
                 held.add(packet);
                 return false;
@@ -150,7 +151,7 @@ public class JumpResetModule extends Module {
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent e) {
         Minecraft mc = Minecraft.getMinecraft();
-        long since = heldSince;
+        long since = holdTimer.get();
         if (e.phase == TickEvent.Phase.START) {
             otherAttack = false;
             // "Aim jump": count the hold down, and end it once the jump has landed.
@@ -171,7 +172,7 @@ public class JumpResetModule extends Module {
             return;
         }
         if (!hardReset.enabled || mc.thePlayer.isDead || mc.thePlayer.onGround || target() == null
-                || System.currentTimeMillis() - since >= (long) hardResetDelay.getInput()) {
+                || TimerUtils.passed(since, (long) hardResetDelay.getInput())) {
             releaseHeld();
         }
     }
@@ -189,7 +190,7 @@ public class JumpResetModule extends Module {
     }
 
     private static List<Packet<?>> drain() {
-        heldSince = 0L;
+        holdTimer.clear();
         heldHandler = null;
         if (held.isEmpty()) {
             return null;

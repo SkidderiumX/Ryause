@@ -78,6 +78,15 @@ public final class Hooks {
         return ModuleManager.get(name);
     }
 
+    // Typed hot-path accessors (avoid repeated string lookups in render/rotation paths).
+    private static omg.depchaivl.ryause.module.scaffold.ScaffoldModule scaffoldModule() {
+        return omg.depchaivl.ryause.module.scaffold.ScaffoldModule.instance;
+    }
+
+    private static omg.depchaivl.ryause.module.combat.KillAuraModule killAuraModule() {
+        return omg.depchaivl.ryause.module.combat.KillAuraModule.instance;
+    }
+
     public static String renderString(String s) {
         if (s == null) {
             return null;
@@ -107,6 +116,19 @@ public final class Hooks {
         }
     }
 
+    /**
+     * Modules whose onPreUpdate() runs before the motion packet, in dispatch order.
+     * Hitbox/AntiFireball sit between the two halves (they use onPreUpdateAlways).
+     * Keep new pre-update modules here — a name missing from this list never fires.
+     */
+    private static final String[] PRE_UPDATE_ORDER = {
+            "Displace", "KillAura", "Scaffold", "SafeWalk", "NoSlow",
+            "BedAura", "AutoRod", "Long Jump", "InvManager", "WoolWars", "Clutch", "AutoClicker", "AutoRequeue",
+            "AutoWho", "Lag Range", "Limbo", "AutoLadder", "Water Bucket", "WTap", "Sprint"
+    };
+    /** Index in PRE_UPDATE_ORDER where the onPreUpdateAlways modules run (after NoSlow). */
+    private static final int PRE_UPDATE_ALWAYS_AT = 5;
+
     private static void preUpdate() {
         Hypixel.tick();
         PlayerUtils.onPlayerUpdate();
@@ -114,16 +136,12 @@ public final class Hooks {
         if ((m = on("Chat Commands")) != null) {
             ChatCommands.tick();
         }
-        String[] enabledOrder = {"Displace", "KillAura", "Scaffold", "SafeWalk", "NoSlow"};
-        for (String name : enabledOrder) {
-            if ((m = on(name)) != null) m.onPreUpdate();
-        }
-        if ((m = any("Hitbox")) != null) m.onPreUpdateAlways();
-        if ((m = any("AntiFireball")) != null) m.onPreUpdateAlways();
-        String[] enabledOrder2 = {"BedAura", "AutoRod", "Long Jump", "InvManager", "WoolWars", "AutoClicker", "AutoRequeue",
-                "AutoWho", "Lag Range", "Limbo", "AutoLadder", "Water Bucket", "WTap", "Sprint"};
-        for (String name : enabledOrder2) {
-            if ((m = on(name)) != null) m.onPreUpdate();
+        for (int i = 0; i < PRE_UPDATE_ORDER.length; i++) {
+            if (i == PRE_UPDATE_ALWAYS_AT) {
+                if ((m = any("Hitbox")) != null) m.onPreUpdateAlways();
+                if ((m = any("AntiFireball")) != null) m.onPreUpdateAlways();
+            }
+            if ((m = on(PRE_UPDATE_ORDER[i])) != null) m.onPreUpdate();
         }
         if (ScriptManager.events != null) {
             ScriptEvents.preUpdate();
@@ -333,7 +351,7 @@ public final class Hooks {
             if (tower != null && !tower.allowsSafeWalk()) {
                 return false;
             }
-            Module scaffold = any("Scaffold");
+            Module scaffold = scaffoldModule();
             if (scaffold != null && scaffold.stopsOnEdge()) {
                 return true;
             }
@@ -367,6 +385,12 @@ public final class Hooks {
         Module killAura = any("KillAura");
         Module autoBlock = any("AutoBlock");
         return killAura != null && killAura.isFakeBlocking() || autoBlock != null && autoBlock.isFakeBlocking();
+    }
+
+    public static void onAttack(Entity target) {
+        if (omg.depchaivl.ryause.module.backtrack.BacktrackModule.instance != null) {
+            omg.depchaivl.ryause.module.backtrack.BacktrackModule.instance.onAttack(mc.thePlayer, target);
+        }
     }
 
     public static void onAttackSlowdown(Entity target) {
@@ -473,12 +497,17 @@ public final class Hooks {
 
     private static Object spoofedItem() {
         Module autoSwap = any("AutoSwap");
-        Module scaffold = any("Scaffold");
+        Module scaffold = scaffoldModule();
         if (autoSwap != null && toggled(autoSwap, "Spoof item") && SwapSlot.Scaffold.slot != -1 && scaffold != null && scaffold.isScaffolding()) {
             if (SwapSlot.Scaffold.slot == mc.thePlayer.inventory.currentItem) {
                 return null;
             }
             ItemStack itemStack = SwapSlot.Scaffold.getItemStack();
+            return itemStack == null ? Integer.valueOf(0) : itemStack;
+        }
+        Module scaffoldMain = scaffoldModule();
+        if (scaffoldMain != null && scaffoldMain.spoofedSlot() != -1) {
+            ItemStack itemStack = mc.thePlayer.inventory.getStackInSlot(scaffoldMain.spoofedSlot());
             return itemStack == null ? Integer.valueOf(0) : itemStack;
         }
         Module autoTool = any("AutoTool");
@@ -576,7 +605,7 @@ public final class Hooks {
                 m.onSendPacket(packet);
             }
         } else if (packet instanceof C07PacketPlayerDigging) {
-            String[] cancelling = {"NoSlow", "BedAura", "AutoPlace"};
+            String[] cancelling = {"NoSlow", "BedAura", "AutoPlace", "Scaffold"};
             for (String name : cancelling) {
                 if ((m = on(name)) != null && !m.onSendPacket(packet)) {
                     return false;
@@ -589,7 +618,7 @@ public final class Hooks {
                 TestModule.onDig((C07PacketPlayerDigging) packet);
             }
         } else if (packet instanceof C08PacketPlayerBlockPlacement) {
-            String[] cancelling = {"NoSlow", "BedAura", "AutoPlace", "FastPlace"};
+            String[] cancelling = {"NoSlow", "BedAura", "AutoPlace", "FastPlace", "Scaffold"};
             for (String name : cancelling) {
                 if ((m = on(name)) != null && !m.onSendPacket(packet)) {
                     return false;
@@ -667,10 +696,26 @@ public final class Hooks {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onReceive(Packet packet, INetHandler handler) {
-        if (ModuleManager.enabled("View Packets") != null && ViewPacketsModule.received.isToggled()) {
-            ViewPacketsModule.onReceived(packet);
+        receive(packet, handler, false);
+    }
+
+    /**
+     * Re-delivers a packet that a module held earlier. Unlike {@link #onReceive}, the packet is not tracked again and
+     * Backtrack is skipped so a replay cannot be held a second time.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void onReceiveReplay(Packet packet, INetHandler handler) {
+        receive(packet, handler, true);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void receive(Packet packet, INetHandler handler, boolean replay) {
+        if (!replay) {
+            if (ModuleManager.enabled("View Packets") != null && ViewPacketsModule.received.isToggled()) {
+                ViewPacketsModule.onReceived(packet);
+            }
+            PacketUtils.trackReceived(packet);
         }
-        PacketUtils.trackReceived(packet);
         Module m;
         // Simple Utils Stasis listens at NetworkManager.channelRead0 HEAD, ahead of everything else
         if ((packet instanceof S08PacketPlayerPosLook || packet instanceof S12PacketEntityVelocity || packet instanceof S27PacketExplosion)
@@ -686,6 +731,7 @@ public final class Hooks {
         }
         String[] cancelling = {"Freeze", "AntiKnockback", "Backtrack"};
         for (String name : cancelling) {
+            if (replay && "Backtrack".equals(name)) continue;
             if ((m = on(name)) != null && !m.onReceivePacket(packet, handler)) {
                 return;
             }
@@ -699,7 +745,7 @@ public final class Hooks {
             return;
         }
         if (packet instanceof S08PacketPlayerPosLook && mc.thePlayer != null) {
-            PacketUtils.lastPosLook = System.currentTimeMillis();
+            PacketUtils.posLookTimer.reset();
         }
         if (packet instanceof S08PacketPlayerPosLook && (m = any("NoRotate")) != null && !m.onReceivePacketAlways(packet, handler)) {
             return;
@@ -725,11 +771,11 @@ public final class Hooks {
                 }
                 if (PacketUtils.isKnockback(p)) {
                     long l = System.currentTimeMillis();
-                    String[] order = {"AutoBlock", "Jump Reset", "Hit Select", "KillAura", "AutoClicker", "Clutch", "Clutch Test"};
+                    String[] order = {"AutoBlock", "Jump Reset", "Hit Select", "KillAura", "AutoClicker", "Clutch"};
                     for (String name : order) {
                         if ((m = on(name)) != null) m.onKnockback(p, l);
                     }
-                    PacketUtils.lastVelocity = l;
+                    PacketUtils.velocityTimer.set(l);
                 }
             }
         } else if (packet instanceof S19PacketEntityStatus) {
@@ -775,7 +821,7 @@ public final class Hooks {
     }
 
     private static boolean cancelsKnockback() {
-        Module scaffold = any("Scaffold");
+        Module scaffold = scaffoldModule();
         if (scaffold == null || !scaffold.isScaffolding()) {
             return false;
         }

@@ -1,5 +1,7 @@
 package omg.depchaivl.ryause.module.player;
 
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
+
 import omg.depchaivl.ryause.client.Chat;
 import omg.depchaivl.ryause.event.MotionEvent;
 import omg.depchaivl.ryause.module.Category;
@@ -12,6 +14,7 @@ import omg.depchaivl.ryause.util.KeyUtils;
 import omg.depchaivl.ryause.util.PacketUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
 import omg.depchaivl.ryause.util.RenderUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.item.ItemBlock;
@@ -38,12 +41,14 @@ public class AutoPlaceModule extends Module {
     private int frames;
     private double lastFrameDelay;
     private static MovingObjectPosition lastHit;
-    private static long lastPlace, lastPost;
+    private static final TimerUtils placeTimer = new TimerUtils();
+    private static final TimerUtils postTimer = new TimerUtils();
     private static boolean placing;
     private static C08PacketPlayerBlockPlacement heldPlace;
     private static boolean dropSwing, digging;
     private static boolean active;
-    private static long fadeInStart, fadeOutStart;
+    private static final TimerUtils fadeInTimer = new TimerUtils();
+    private static final TimerUtils fadeOutTimer = new TimerUtils();
     public static String countText;
 
     public AutoPlaceModule(int key) {
@@ -119,7 +124,7 @@ public class AutoPlaceModule extends Module {
             return;
         }
         long now = System.currentTimeMillis();
-        if ((double) (now - lastPost) < minPostDelay.getInput()) {
+        if ((double) postTimer.elapsed() < minPostDelay.getInput()) {
             return;
         }
         if (lastHit != null && (double) this.frames < frameDelay.getInput()) {
@@ -127,7 +132,7 @@ public class AutoPlaceModule extends Module {
             return;
         }
         lastHit = hit;
-        if ((double) (now - lastPlace) < minPlaceDelay.getInput()) {
+        if ((double) placeTimer.elapsed() < minPlaceDelay.getInput()) {
             return;
         }
         BlockPos pos = hit.getBlockPos();
@@ -137,7 +142,7 @@ public class AutoPlaceModule extends Module {
         if (!mc.thePlayer.isSneaking() && BlockUtils.isInteractable(BlockUtils.getBlock(pos))) {
             return;
         }
-        lastPlace = now;
+        placeTimer.set(now);
         placing = true;
         if (mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, mc.thePlayer.getHeldItem(), pos, hit.sideHit, hit.hitVec)) {
             KeyUtils.simulateMouse(1, true);
@@ -174,9 +179,9 @@ public class AutoPlaceModule extends Module {
     private void reset() {
         this.lastPos = null;
         lastHit = null;
-        lastPlace = 0L;
+        placeTimer.clear();
         this.frames = 0;
-        lastPost = 0L;
+        postTimer.clear();
         dropSwing = false;
         digging = false;
         placing = false;
@@ -186,7 +191,7 @@ public class AutoPlaceModule extends Module {
     private static boolean onPlace(C08PacketPlayerBlockPlacement p) {
         if (p.getStack() != null && p.getStack().getItem() instanceof ItemBlock) {
             if (p.getPlacedBlockDirection() == 255) {
-                if (System.currentTimeMillis() - lastPlace <= 50L || Math.random() > 0.5) {
+                if (placeTimer.elapsed() <= 50L || Math.random() > 0.5) {
                     return false;
                 }
             } else if (placing && delayUntilPre.isToggled()) {
@@ -226,11 +231,11 @@ public class AutoPlaceModule extends Module {
         if (b) {
             if (!active) {
                 active = true;
-                fadeInStart = System.currentTimeMillis();
+                fadeInTimer.reset();
             }
         } else if (active) {
             active = false;
-            fadeOutStart = System.currentTimeMillis();
+            fadeOutTimer.reset();
         }
     }
 
@@ -246,7 +251,7 @@ public class AutoPlaceModule extends Module {
 
     private static void onPlayer() {
         if (minPostDelay.getInput() > 0.0) {
-            lastPost = System.currentTimeMillis();
+            postTimer.reset();
         }
     }
 
@@ -283,17 +288,17 @@ public class AutoPlaceModule extends Module {
 
     public static void renderCount() {
         if (showBlockCount == null || !showBlockCount.isToggled() || countText == null || AutoBlockinModule.percentText != null
-                || ScaffoldModule.countText != null || FastPlaceModule.countText() != null) {
+                || ScaffoldClassicModule.countText != null || FastPlaceModule.countText() != null) {
             return;
         }
         Minecraft mc = mc();
         long now = System.currentTimeMillis();
         int alpha;
         if (active) {
-            long l = now - fadeInStart;
+            long l = fadeInTimer.elapsed();
             alpha = l < 125L ? (int) ((float) l / 125.0f * 240.0f) : 240;
         } else {
-            long l = now - fadeOutStart;
+            long l = fadeOutTimer.elapsed();
             if (l < 125L) {
                 alpha = (int) (240.0f - (float) l / 125.0f * 240.0f);
             } else {

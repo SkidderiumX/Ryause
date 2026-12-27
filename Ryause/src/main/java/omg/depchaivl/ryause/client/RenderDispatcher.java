@@ -90,7 +90,7 @@ public final class RenderDispatcher {
             }
         }
         BotCheck.renderWatchdog(pt);
-        omg.depchaivl.ryause.module.player.ScaffoldModule.renderPlaced();
+        omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule.renderPlaced();
     }
 
     @SubscribeEvent
@@ -112,7 +112,7 @@ public final class RenderDispatcher {
             omg.depchaivl.ryause.module.minigames.SpeedBuildersModule.render();
             boolean visible = Overlay.canRender();
             if (visible) {
-                omg.depchaivl.ryause.module.player.ScaffoldModule.renderCount();
+                omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule.renderCount();
                 omg.depchaivl.ryause.module.player.FastPlaceModule.renderCount();
                 omg.depchaivl.ryause.module.player.AutoPlaceModule.renderCount();
                 omg.depchaivl.ryause.module.network.BlinkModule.renderTicks();

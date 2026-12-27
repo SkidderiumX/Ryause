@@ -33,7 +33,7 @@ public final class ModuleManager {
     public static final List<Module> closet = new ArrayList<Module>();
     public static final List<Module> hudOrder = new ArrayList<Module>();
     private static final java.util.Set<String> CLOSET = new java.util.HashSet<String>(java.util.Arrays.asList(
-            "AutoClicker", "AimAssist", "Backtrack", "ClickAssist", "Hitbox", "Hit Select", "Jump Reset", "Reach", "Reduce",
+            "AutoClicker", "AimAssist", "Backtrack", "Scaffold", "ClickAssist", "Hitbox", "Hit Select", "Jump Reset", "Reach", "Reduce",
             "Velocity", "WTap", "Sprint", "AutoBlockin", "AutoTool", "Delay Remover", "FastMine", "FastPlace", "GhostHand",
             "NoRotate", "AntiBot", "Weather", "BreakProgress", "AutoRequeue", "AutoWho", "Bed Wars", "Sky Wars", "AntiCheat",
             "Chat Bypass", "Hit Particles", "Latency Alerts", "Chat Commands", "IRC"));
@@ -144,7 +144,7 @@ public final class ModuleManager {
             case "Sprint": return new omg.depchaivl.ryause.module.movement.SprintModule(key);
             case "AutoRequeue": return new omg.depchaivl.ryause.module.minigames.AutoRequeueModule(key);
             case "Stop Motion": return new omg.depchaivl.ryause.module.movement.StopMotionModule(key);
-            case "Clutch": return new omg.depchaivl.ryause.module.movement.ClutchModule(key);
+            case "Clutch": return new omg.depchaivl.ryause.module.clutch.ClutchModule(key);
             case "Limbo": return new omg.depchaivl.ryause.module.network.LimboModule(key);
             case "Delay Remover": return new omg.depchaivl.ryause.module.player.DelayRemoverModule(key);
             case "GhostHand": return new omg.depchaivl.ryause.module.player.GhostHandModule(key);
@@ -158,8 +158,8 @@ public final class ModuleManager {
             case "AutoTool": return new omg.depchaivl.ryause.module.player.AutoToolModule(key);
             case "AutoSwap": return new omg.depchaivl.ryause.module.player.AutoSwapModule(key);
             case "FastPlace": return new omg.depchaivl.ryause.module.player.FastPlaceModule(key);
-            case "Scaffold": return new omg.depchaivl.ryause.module.player.ScaffoldModule(key);
-            case "Clutch Test": return new omg.depchaivl.ryause.module.player.ClutchTestModule(key);
+            case "Scaffold": return new omg.depchaivl.ryause.module.scaffold.ScaffoldModule(key);
+            case "Animations Test": return new omg.depchaivl.ryause.module.render.AnimationsTestModule(key);
             case "Tower": return new omg.depchaivl.ryause.module.player.TowerModule(key);
             case "Reach": return new omg.depchaivl.ryause.module.combat.ReachModule(key);
             case "Hitbox": return new omg.depchaivl.ryause.module.combat.HitboxModule(key);
@@ -208,7 +208,7 @@ public final class ModuleManager {
             case "BedAura": return new omg.depchaivl.ryause.module.player.BedAuraModule(key);
             case "Freecam": return new omg.depchaivl.ryause.module.player.FreecamModule(key);
             case "InvManager": return new omg.depchaivl.ryause.module.player.InvManagerModule(key);
-            case "Backtrack": return new omg.depchaivl.ryause.module.network.BacktrackModule(key);
+            case "Backtrack": return new omg.depchaivl.ryause.module.backtrack.BacktrackModule(key);
             case "Freeze": return new omg.depchaivl.ryause.module.network.FreezeModule(key);
             case "Lag Range": return new omg.depchaivl.ryause.module.network.LagRangeModule(key);
             case "Bed Wars": return new omg.depchaivl.ryause.module.minigames.BedWarsModule(key);
@@ -294,10 +294,23 @@ public final class ModuleManager {
         return m != null && m.isEnabled() ? m : null;
     }
 
+    private static final java.util.Set<String> missingSettingsSeen = new java.util.HashSet<String>();
+
+    /**
+     * Looks a setting up by name. A missing setting is a programming error, but throwing
+     * here kills the client thread mid-frame; instead log it once per (module, setting) and
+     * return a detached placeholder so the client keeps running and the bug stays visible.
+     */
     public static Setting setting(Module m, String name) {
         for (Setting s : m.getSettings()) {
             if (s.getName().equals(name)) return s;
         }
-        throw new IllegalStateException(m.getName() + " has no setting " + name);
+        String key = m.getName() + " " + name;
+        synchronized (missingSettingsSeen) {
+            if (missingSettingsSeen.add(key)) {
+                omg.depchaivl.ryause.client.Chat.print("&c[Dev] " + m.getName() + " has no setting " + name);
+            }
+        }
+        return new Setting(name);
     }
 }

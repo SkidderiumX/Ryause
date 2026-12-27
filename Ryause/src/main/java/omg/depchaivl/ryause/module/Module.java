@@ -82,6 +82,23 @@ public class Module {
         return this.enabled;
     }
 
+    /**
+     * HUD fade ramp offset (ms) for the current visibility value: enabling plays the
+     * ramp forward, disabling plays it in reverse, so mid-animation toggles continue
+     * from the current visibility instead of restarting.
+     */
+    private static long hudRamp(float visibility, boolean enabling) {
+        double f = enabling ? (double) visibility : 1.0 - (double) visibility;
+        if (f <= 0.1) {
+            return 0L;
+        }
+        if (f >= 1.0) {
+            return 135L;
+        }
+        long l = (long) ((f - 0.1) / 0.9 * 135.0);
+        return Math.max(0L, Math.min(135L, l));
+    }
+
     public boolean canBeEnabled() {
         return true;
     }
@@ -105,21 +122,7 @@ public class Module {
         }
         long now = System.currentTimeMillis();
         this.enabledAt = now;
-        float f = HudModule.visibility(this, now);
-        long l;
-        if ((double) f <= 0.1) {
-            l = 0L;
-        } else if (f >= 1.0f) {
-            l = 135;
-        } else {
-            l = (long) (((double) f - 0.1) / 0.9 * (double) 135);
-            if (l < 0L) {
-                l = 0L;
-            } else if (l > (long) 135) {
-                l = 135;
-            }
-        }
-        this.hudEnabledAt = now - l;
+        this.hudEnabledAt = now - hudRamp(HudModule.visibility(this, now), true);
         this.enabled = true;
         ModuleManager.enabledModules.add(this);
         if (!this.isScript()) {
@@ -136,22 +139,7 @@ public class Module {
         }
         long now = System.currentTimeMillis();
         this.disabledAt = now;
-        float f = HudModule.visibility(this, now);
-        long l;
-        if (f >= 1.0f) {
-            l = 0L;
-        } else if ((double) f <= 0.1) {
-            l = 135;
-        } else {
-            l = (long) ((double) (1.0f - f) / 0.9 * (double) 135);
-            if (l < 0L) {
-                l = 0L;
-            }
-            if (l > (long) 135) {
-                l = 135;
-            }
-        }
-        this.hudDisabledAt = now - l;
+        this.hudDisabledAt = now - hudRamp(HudModule.visibility(this, now), false);
         this.enabled = false;
         ModuleManager.enabledModules.remove(this);
         if (!this.isScript()) {

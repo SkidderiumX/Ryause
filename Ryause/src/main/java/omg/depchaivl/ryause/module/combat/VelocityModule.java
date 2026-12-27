@@ -41,7 +41,7 @@ public class VelocityModule extends Module {
         if (mc.thePlayer.maxHurtTime <= 0 || mc.thePlayer.hurtTime != mc.thePlayer.maxHurtTime) {
             return;
         }
-        if (Math.abs(System.currentTimeMillis() - PlayerUtils.lastFireballOnBlock) < 400L) {
+        if (PlayerUtils.fireballBlockTimer.within(400L)) {
             return;
         }
         if (onlyWhileTargeting.enabled && !PlayerUtils.targetMatches(1)) {

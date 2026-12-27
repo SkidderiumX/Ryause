@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import omg.depchaivl.ryause.gui.Console;
+import omg.depchaivl.ryause.util.Executor;
 import net.minecraft.client.Minecraft;
 
 import java.io.ByteArrayOutputStream;
@@ -47,6 +48,8 @@ public final class ProfileRepo {
     }
 
     public static final String DEFAULT_REPO = "SkidderiumX/Ryause-Official-Profiles";
+    /** Community submissions, browsable through Manager -> Browse user profiles. */
+    public static final String COMMUNITY_REPO = "SkidderiumX/Ryause-Community-Profiles";
     /** Old default before the repository was renamed; migrated on load. */
     private static final String LEGACY_REPO = "SkidderiumX/Ryause-Official-Profile";
     public static final String BRANCH = "main";
@@ -57,6 +60,8 @@ public final class ProfileRepo {
     private static final int READ_TIMEOUT = 12000;
 
     public static String repo = DEFAULT_REPO;
+    /** True while the active catalogue is the community repository. */
+    public static boolean community;
     public static State state = State.IDLE;
     public static String error;
     public static String repoName = "";
@@ -77,7 +82,7 @@ public final class ProfileRepo {
     }
 
     private static File cacheFile() {
-        return new File(ClientConfig.DIR, "profiles-index.json");
+        return new File(ClientConfig.DIR, community ? "profiles-index-community.json" : "profiles-index.json");
     }
 
     /** Normalises {@code owner/name}, {@code github.com/owner/name} and full URLs. */
@@ -106,6 +111,7 @@ public final class ProfileRepo {
             return;
         }
         repo = v;
+        community = false;
         ClientConfig.profilesRepo = v;
         ClientConfig.save();
         state = State.IDLE;
@@ -113,6 +119,42 @@ public final class ProfileRepo {
         error = null;
         profiles = new ArrayList<RemoteProfile>();
         announce("&aProfile repo set to " + v);
+    }
+
+    /** Switches to the community catalogue and starts loading it. */
+    public static void openCommunity() {
+        switchTo(COMMUNITY_REPO, true);
+    }
+
+    /** Switches back to the configured official (or custom) catalogue. */
+    public static void openOfficial() {
+        switchTo(ClientConfig.profilesRepo == null || ClientConfig.profilesRepo.isEmpty()
+                ? DEFAULT_REPO : ClientConfig.profilesRepo, false);
+    }
+
+    private static void switchTo(String target, boolean communityMode) {
+        String v = normalize(target);
+        if (!v.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) {
+            v = DEFAULT_REPO;
+        }
+        boolean same = v.equalsIgnoreCase(repo) && community == communityMode;
+        if (same && (state == State.READY || state == State.LOADING)) {
+            return;
+        }
+        if (busy) {
+            announce("&cWait for the profile list to finish loading.");
+            return;
+        }
+        community = communityMode;
+        repo = v;
+        repoName = "";
+        updated = "";
+        state = State.IDLE;
+        stale = false;
+        error = null;
+        fetchedAt = 0L;
+        profiles = new ArrayList<RemoteProfile>();
+        fetch(false);
     }
 
     /** Fetches the index. No-op when already loaded unless {@code force} is set. */
@@ -140,11 +182,12 @@ public final class ProfileRepo {
             state = State.LOADING;
         }
         error = null;
-        Thread thread = new Thread(new Runnable() {
+        final String source = repo;
+        Executor.POOL.execute(new Runnable() {
             @Override
             public void run() {
                 try {
-                    String text = downloadText("index.json", MAX_INDEX_BYTES);
+                    String text = downloadText(source, "index.json", MAX_INDEX_BYTES);
                     applyIndex(text);
                     writeCache(text);
                     stale = false;
@@ -163,9 +206,7 @@ public final class ProfileRepo {
                     busy = false;
                 }
             }
-        }, "Ryause-Profile-Index");
-        thread.setDaemon(true);
-        thread.start();
+        });
     }
 
     /** Recomputes installed/update state for every catalogue entry. Cheap, main thread only. */
@@ -237,20 +278,21 @@ public final class ProfileRepo {
         }
         downloading.add(p.file);
         p.install = Install.DOWNLOADING;
-        Thread thread = new Thread(new Runnable() {
+        final String source = repo;
+        Executor.POOL.execute(new Runnable() {
             @Override
             public void run() {
                 boolean success = false;
                 String reason = null;
                 try {
-                    byte[] data = download("profiles/" + p.file + Profiles.EXT, MAX_PROFILE_BYTES);
+                    byte[] data = download(source, "profiles/" + p.file + Profiles.EXT, MAX_PROFILE_BYTES);
                     String expected = p.sha1;
                     if (!expected.isEmpty()) {
                         String hash = sha1(data);
                         if (!hash.equalsIgnoreCase(expected)) {
                             // the CDNs can serve a stale index for a few minutes after a push,
                             // so ask the uncached API for the current hash before giving up
-                            String fresh = resolveSha1(p.file);
+                            String fresh = resolveSha1(source, p.file);
                             if (fresh != null) {
                                 p.sha1 = fresh;
                                 expected = fresh;
@@ -304,9 +346,7 @@ public final class ProfileRepo {
                     }
                 });
             }
-        }, "Ryause-Profile-Download");
-        thread.setDaemon(true);
-        thread.start();
+        });
     }
 
     public static void list() {
@@ -393,8 +433,8 @@ public final class ProfileRepo {
         }
     }
 
-    private static String downloadText(String path, long max) throws IOException {
-        return new String(download(path, max), StandardCharsets.UTF_8);
+    private static String downloadText(String repo, String path, long max) throws IOException {
+        return new String(download(repo, path, max), StandardCharsets.UTF_8);
     }
 
     /**
@@ -402,7 +442,7 @@ public final class ProfileRepo {
      * not behind the raw/jsDelivr CDN cache. Only used after a checksum mismatch, so the
      * unauthenticated rate limit is not a concern.
      */
-    private static String resolveSha1(String file) {
+    private static String resolveSha1(String repo, String file) {
         try {
             byte[] raw = get("https://api.github.com/repos/" + repo + "/contents/index.json?ref=" + BRANCH, MAX_INDEX_BYTES);
             JsonObject root = new JsonParser().parse(new String(raw, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -430,7 +470,7 @@ public final class ProfileRepo {
         return null;
     }
 
-    private static byte[] download(String path, long max) throws IOException {
+    private static byte[] download(String repo, String path, long max) throws IOException {
         IOException first = null;
         try {
             return get("https://raw.githubusercontent.com/" + repo + "/" + BRANCH + "/" + path, max);

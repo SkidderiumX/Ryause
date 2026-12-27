@@ -1,4 +1,4 @@
-package omg.depchaivl.ryause.module.player;
+package omg.depchaivl.ryause.module.scaffold.classic;
 
 import omg.depchaivl.ryause.module.combat.KillAuraModule;
 import omg.depchaivl.ryause.client.Hypixel;
@@ -7,6 +7,11 @@ import omg.depchaivl.ryause.client.Overlay;
 import omg.depchaivl.ryause.event.MotionEvent;
 import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
+import omg.depchaivl.ryause.module.player.AutoBlockinModule;
+import omg.depchaivl.ryause.module.player.AutoSwapModule;
+import omg.depchaivl.ryause.module.player.NoRotateModule;
+import omg.depchaivl.ryause.module.player.SafeWalkModule;
+import omg.depchaivl.ryause.module.player.TowerModule;
 import omg.depchaivl.ryause.module.ModuleManager;
 import omg.depchaivl.ryause.module.SettingsModule;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
@@ -26,7 +31,11 @@ import omg.depchaivl.ryause.util.RotationManager;
 import omg.depchaivl.ryause.util.RotationUtils;
 import omg.depchaivl.ryause.util.SwapSlot;
 import omg.depchaivl.ryause.util.Theme;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.play.client.C08PacketPlayerBlockPlacement;
@@ -38,9 +47,11 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.util.Vec3i;
 import net.minecraftforge.client.event.MouseEvent;
+import net.minecraftforge.fml.client.config.GuiButtonExt;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.input.Mouse;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -50,7 +61,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 
-public class ScaffoldModule extends Module {
+public class ScaffoldClassicModule extends Module {
     private static final Minecraft mc = Minecraft.getMinecraft();
 
     public enum Rotation {
@@ -183,7 +194,7 @@ public class ScaffoldModule extends Module {
         Disabled, _1_extra, _2_extra
     }
 
-    public static ScaffoldModule instance;
+    public static ScaffoldClassicModule instance;
 
     public static SliderSetting motion, rotationSetting, fakeRotationSetting, fastScaffoldSetting, fastScaffoldRmbSetting, fastScaffoldMotion,
             multiPlaceSetting, precisionSetting, sneakEvery, speedBoost, highlightTheme;
@@ -223,19 +234,36 @@ public class ScaffoldModule extends Module {
     private static float legitYaw;
     private static float restPitch;
     private static double yawOffset;
-    private static long placedAt;
-    public static long startedAt;
+    private static final TimerUtils placeTimer = new TimerUtils();
+    public static final TimerUtils startTimer = new TimerUtils();
     public static float startPitch;
-    private static long stoppedAt;
-    private static long smoothAt;
+    private static final TimerUtils stopTimer = new TimerUtils();
+    private static final TimerUtils smoothTimer = new TimerUtils();
     private static final HashMap<BlockPos, Long> placed = new HashMap<BlockPos, Long>();
     public static String countText;
+    /** Method button registered in the constructor (not in modules.json), like Modern's Edit position. */
+    public ButtonSetting editPosition;
+    // Block-count HUD position, edited via EditScreen (ported from the Modern scaffold).
+    // NaN = never edited: syncPosition() falls back to the classic default below.
+    private static float posX = Float.NaN;
+    private static float posY = Float.NaN;
+    private static float relativePosX = Float.NaN;
+    private static float relativePosY = Float.NaN;
     private static final EnumFacing[] SIDES = {EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.NORTH, EnumFacing.WEST};
     private static final BlockPos.MutableBlockPos SCRATCH = new BlockPos.MutableBlockPos();
 
-    public ScaffoldModule(int key) {
+    public ScaffoldClassicModule(int key) {
         super("Scaffold", Category.player, key);
         instance = this;
+        this.registerSetting(editPosition = new ButtonSetting("Edit position"));
+    }
+
+    @Override
+    public void guiButtonToggled(ButtonSetting b) {
+        if (b == editPosition) {
+            mc.displayGuiScreen(new EditScreen());
+        }
+        super.guiButtonToggled(b);
     }
 
     @Override
@@ -290,8 +318,8 @@ public class ScaffoldModule extends Module {
 
     /** records a block placed outside {@link #place} (Snap) for the Highlight blocks fade */
     public static void markPlaced(BlockPos pos) {
-        placedAt = System.currentTimeMillis();
-        placed.put(pos, placedAt);
+        placeTimer.reset();
+        placed.put(pos, placeTimer.get());
     }
 
     @Override
@@ -306,7 +334,7 @@ public class ScaffoldModule extends Module {
 
     @Override
     public long fakeRotationStart() {
-        return startedAt;
+        return startTimer.get();
     }
 
     @Override
@@ -376,7 +404,7 @@ public class ScaffoldModule extends Module {
         }
         if (!active) {
             startTick = mc.thePlayer.ticksExisted;
-            startedAt = System.currentTimeMillis();
+            startTimer.reset();
             startPitch = mc.thePlayer.rotationPitch;
             KeyUtils.release(mc.gameSettings.keyBindAttack);
             KeyUtils.release(mc.gameSettings.keyBindUseItem);
@@ -423,7 +451,7 @@ public class ScaffoldModule extends Module {
         if (snapRunning) {
             SnapScaffold.onDisable();
             if (active) {
-                stoppedAt = System.currentTimeMillis();
+                stopTimer.reset();
                 active = false;
             }
             snapRunning = false;
@@ -436,7 +464,7 @@ public class ScaffoldModule extends Module {
         airBelowTicks = 0;
         pausedTicks = 0;
         placedCount = 0;
-        placedAt = 0L;
+        placeTimer.clear();
         double d = MoveUtils.speed();
         if (d > 0.34) {
             multiplyMotion((0.29 + 0.02 * Math.random()) / d, false);
@@ -446,6 +474,7 @@ public class ScaffoldModule extends Module {
 
     @Override
     public void guiUpdate() {
+        editPosition.visibility = () -> showBlockCount != null && showBlockCount.isToggled();
         // "Snap" (past the Rotation enum) hands off to SnapScaffold; keep the last real rotation for the rest
         rotation = Rotation.values()[(int) (rotationSetting.isCompat() ? rotationSetting.getInput() : rotationSetting.compatValue)];
         fakeRotation = FakeRotation.values()[(int) fakeRotationSetting.getInput()];
@@ -560,8 +589,8 @@ public class ScaffoldModule extends Module {
                     fastScaffold.ticks = mc.thePlayer.ticksExisted;
                 }
                 lastPlaced = target;
-                placedAt = System.currentTimeMillis();
-                placed.put(target, placedAt);
+                placeTimer.reset();
+                placed.put(target, placeTimer.get());
                 airBelowTicks = 0;
                 return target;
             }
@@ -835,6 +864,78 @@ public class ScaffoldModule extends Module {
         return new float[]{yaw, pitch};
     }
 
+    private static void syncPosition() {
+        syncPosition(new ScaledResolution(mc));
+    }
+
+    private static void syncPosition(ScaledResolution resolution) {
+        int w = Math.max(1, resolution.getScaledWidth());
+        int h = Math.max(1, resolution.getScaledHeight());
+        if (Float.isNaN(relativePosX) || Float.isNaN(relativePosY)) {
+            if (Float.isNaN(posX) || Float.isNaN(posY)) {
+                // Classic's original fixed spot: centre + (11, -3).
+                posX = (float) w / 2 + 11;
+                posY = (float) h / 2 - 3;
+            }
+            relativePosX = posX / w;
+            relativePosY = posY / h;
+        }
+        posX = relativePosX * w;
+        posY = relativePosY * h;
+    }
+
+    private static void setAbsolutePosition(float absoluteX, float absoluteY, ScaledResolution resolution) {
+        posX = absoluteX;
+        posY = absoluteY;
+        int w = Math.max(1, resolution.getScaledWidth());
+        int h = Math.max(1, resolution.getScaledHeight());
+        relativePosX = absoluteX / w;
+        relativePosY = absoluteY / h;
+    }
+
+    private static void resetPosition() {
+        relativePosX = Float.NaN;
+        relativePosY = Float.NaN;
+        posX = Float.NaN;
+        posY = Float.NaN;
+        syncPosition();
+    }
+
+    private static int getTotalBlocks() {
+        return AutoSwapModule.countBlocks();
+    }
+
+    /** Modern's editing-preview renderer, over Classic's count and draw style. */
+    private static void renderBlockCount(int alpha, boolean editing) {
+        int blocks = getTotalBlocks();
+        if (editing && blocks == 0) {
+            blocks = 64;
+        }
+        String color = "§";
+        if (blocks <= 5) {
+            color += "c";
+        } else if (blocks <= 15) {
+            color += "6";
+        } else if (blocks <= 25) {
+            color += "e";
+        } else {
+            color = "";
+        }
+        syncPosition();
+        GlStateManager.pushMatrix();
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(770, 771);
+        mc.fontRendererObj.drawStringWithShadow(color + blocks + " §rblock" + (blocks == 1 ? "" : "s"),
+                posX, posY, RenderUtils.withAlpha(-1, RenderUtils.clampAlpha(alpha)));
+        GlStateManager.disableBlend();
+        GlStateManager.popMatrix();
+    }
+
+    private static void drawColoredString(String message, char separator, float x, float y, long a, long b,
+            boolean shadow, net.minecraft.client.gui.FontRenderer font) {
+        font.drawString(message, x, y, -1, shadow);
+    }
+
     public static void renderCount() {
         if (showBlockCount == null || !showBlockCount.isToggled() || countText == null || AutoBlockinModule.percentText != null) {
             return;
@@ -842,10 +943,10 @@ public class ScaffoldModule extends Module {
         long now = System.currentTimeMillis();
         int alpha;
         if (active) {
-            long l = now - startedAt;
+            long l = startTimer.elapsed();
             alpha = l < 125L ? (int) ((float) l / 125.0f * 240.0f) : 240;
         } else {
-            long l = now - stoppedAt;
+            long l = stopTimer.elapsed();
             if (l < 125L) {
                 alpha = (int) (240.0f - (float) l / 125.0f * 240.0f);
             } else {
@@ -854,8 +955,9 @@ public class ScaffoldModule extends Module {
             }
         }
         if (alpha > 0) {
-            float x = (float) RenderUtils.scaledWidth / 2.0f + 11.0f;
-            float y = (float) RenderUtils.scaledHeight / 2.0f - 3.0f;
+            syncPosition();
+            float x = posX;
+            float y = posY;
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
             mc.fontRendererObj.drawString(countText, x, y, RenderUtils.withAlpha(-1, RenderUtils.clampAlpha(alpha)), true);
@@ -891,8 +993,8 @@ public class ScaffoldModule extends Module {
         PlayerUtils.place(hit, itemStack);
         PlayerUtils.swing(silentSwing.isToggled(), true);
         lastPlaced = target;
-        placedAt = System.currentTimeMillis();
-        placed.put(target, placedAt);
+        placeTimer.reset();
+        placed.put(target, placeTimer.get());
         return true;
     }
 
@@ -1073,7 +1175,7 @@ public class ScaffoldModule extends Module {
 
     private static void stop() {
         if (active) {
-            stoppedAt = System.currentTimeMillis();
+            stopTimer.reset();
             rotation.onDisable();
             if (!Overlay.screenOpen()) {
                 AutoSwapModule.restore(SwapSlot.Scaffold, autoSwap.isToggled());
@@ -1194,8 +1296,8 @@ public class ScaffoldModule extends Module {
             if (BlockUtils.isReplaceable(BlockUtils.placedPos(hit))) {
                 PlayerUtils.place(hit, itemStack);
                 PlayerUtils.swing(silentSwing.isToggled(), true);
-                placedAt = System.currentTimeMillis();
-                placed.put(pos, placedAt);
+                placeTimer.reset();
+                placed.put(pos, placeTimer.get());
                 if (fastScaffold.ticks == -1) {
                     fastScaffold.ticks = 0;
                 }
@@ -1283,7 +1385,7 @@ public class ScaffoldModule extends Module {
         long l = System.currentTimeMillis();
         if (!active) {
             startTick = mc.thePlayer.ticksExisted;
-            startedAt = l;
+            startTimer.set(l);
             startPitch = mc.thePlayer.rotationPitch;
             KeyUtils.release(mc.gameSettings.keyBindAttack);
             KeyUtils.release(mc.gameSettings.keyBindUseItem);
@@ -1326,7 +1428,7 @@ public class ScaffoldModule extends Module {
         aimPitch = r[1];
         if (rotation == Rotation.Smooth && lastPlaced != null && PlayerUtils.groundTicks <= 3L) {
             smoothLimit = 35.0f + (float) (1.0 * Math.random());
-            smoothAt = System.currentTimeMillis();
+            smoothTimer.reset();
             float f3 = MathHelper.wrapAngleTo180_float(aimYaw - lastYaw);
             if (Math.abs(f3) > smoothLimit) {
                 return null;
@@ -1336,7 +1438,7 @@ public class ScaffoldModule extends Module {
     }
 
     private static long sincePlace() {
-        return Math.abs(System.currentTimeMillis() - placedAt);
+        return Math.abs(placeTimer.elapsed());
     }
 
     public static boolean towerAllowed() {
@@ -1398,5 +1500,99 @@ public class ScaffoldModule extends Module {
 
     private static float randomFloat(float a, float b) {
         return (float) ((double) a + (double) (b - a) * Math.random());
+    }
+
+    private class EditScreen extends GuiScreen {
+        private GuiButtonExt resetBtn;
+        private boolean dragging;
+        private float actualX, actualY;
+        private float lastActualX, lastActualY;
+        private int lastMouseX, lastMouseY;
+
+        @Override
+        public void initGui() {
+            super.initGui();
+            buttonList.add(resetBtn = new GuiButtonExt(1, width - 90, height - 25, 85, 20, "Reset position"));
+            syncPosition(new ScaledResolution(mc));
+            actualX = posX;
+            actualY = posY;
+        }
+
+        @Override
+        public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+            ScaledResolution resolution = new ScaledResolution(mc);
+            if (!dragging) {
+                syncPosition(resolution);
+                actualX = posX;
+                actualY = posY;
+            }
+
+            drawRect(0, 0, width, height, 0xB2000000);
+            setAbsolutePosition(actualX, actualY, resolution);
+            renderBlockCount(255, true);
+            actualX = posX;
+            actualY = posY;
+
+            String message = "Edit the position by dragging.";
+            int textX = resolution.getScaledWidth() / 2 - fontRendererObj.getStringWidth(message) / 2;
+            int textY = resolution.getScaledHeight() / 2 - 20;
+            drawColoredString(message, '-', textX, textY, 2L, 0L, true, mc.fontRendererObj);
+
+            try {
+                handleInput();
+            } catch (IOException ignored) {
+            }
+            super.drawScreen(mouseX, mouseY, partialTicks);
+        }
+
+        @Override
+        protected void mouseClickMove(int mouseX, int mouseY, int button, long timeSinceLastClick) {
+            super.mouseClickMove(mouseX, mouseY, button, timeSinceLastClick);
+            if (button != 0) return;
+
+            if (dragging) {
+                actualX = lastActualX + (mouseX - lastMouseX);
+                actualY = lastActualY + (mouseY - lastMouseY);
+            } else {
+                int blocks = getTotalBlocks();
+                if (blocks == 0) blocks = 64;
+                String text = blocks + " block" + (blocks == 1 ? "" : "s");
+                int textWidth = fontRendererObj.getStringWidth(text);
+                int textHeight = fontRendererObj.FONT_HEIGHT;
+                float minX = posX - 2;
+                float minY = posY - 2;
+                float maxX = posX + textWidth + 2;
+                float maxY = posY + textHeight + 2;
+                if (mouseX >= minX && mouseX <= maxX && mouseY >= minY && mouseY <= maxY) {
+                    dragging = true;
+                    lastMouseX = mouseX;
+                    lastMouseY = mouseY;
+                    lastActualX = actualX;
+                    lastActualY = actualY;
+                }
+            }
+        }
+
+        @Override
+        protected void mouseReleased(int mouseX, int mouseY, int state) {
+            super.mouseReleased(mouseX, mouseY, state);
+            if (state == 0) {
+                dragging = false;
+            }
+        }
+
+        @Override
+        public void actionPerformed(GuiButton button) {
+            if (button == resetBtn) {
+                resetPosition();
+                actualX = posX;
+                actualY = posY;
+            }
+        }
+
+        @Override
+        public boolean doesGuiPauseGame() {
+            return false;
+        }
     }
 }

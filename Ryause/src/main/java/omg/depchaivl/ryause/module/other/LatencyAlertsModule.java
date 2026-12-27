@@ -7,12 +7,13 @@ import omg.depchaivl.ryause.module.Module;
 import omg.depchaivl.ryause.module.ModuleManager;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.Minecraft;
 
 public class LatencyAlertsModule extends Module {
     public static SliderSetting alertInterval, highLatency;
     public static ButtonSetting ignoreLimbo;
-    public static long lastPacket;
+    public static final TimerUtils packetTimer = new TimerUtils();
     private long cooldown;
     private long intervalTicks;
     private long thresholdMs;
@@ -31,12 +32,12 @@ public class LatencyAlertsModule extends Module {
 
     @Override
     public void onPacketReceivedAlways() {
-        lastPacket = System.currentTimeMillis();
+        packetTimer.reset();
     }
 
     @Override
     public void onDisable() {
-        lastPacket = 0L;
+        packetTimer.clear();
         this.cooldown = 0L;
     }
 
@@ -56,13 +57,13 @@ public class LatencyAlertsModule extends Module {
     public void onUpdate() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.isSingleplayer() || mc.getCurrentServerData() == null || ignoreLimbo.enabled && Hypixel.state == Hypixel.State.LIMBO) {
-            lastPacket = 0L;
+            packetTimer.clear();
             return;
         }
-        if (lastPacket == 0L || this.cooldown > 0L && --this.cooldown != 0L) {
+        if (packetTimer.get() == 0L || this.cooldown > 0L && --this.cooldown != 0L) {
             return;
         }
-        long l = System.currentTimeMillis() - lastPacket;
+        long l = packetTimer.elapsed();
         if (l >= this.thresholdMs) {
             Chat.print("&7Packet loss detected: &c" + l + "&7ms");
             this.cooldown = this.intervalTicks;

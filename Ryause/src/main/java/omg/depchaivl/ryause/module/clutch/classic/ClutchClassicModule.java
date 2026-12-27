@@ -1,27 +1,28 @@
-package omg.depchaivl.ryause.module.movement;
+package omg.depchaivl.ryause.module.clutch.classic;
 
 import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
 import omg.depchaivl.ryause.module.ModuleManager;
-import omg.depchaivl.ryause.module.player.ScaffoldModule;
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.network.play.server.S12PacketEntityVelocity;
 import net.minecraft.util.BlockPos;
 import net.minecraft.util.MathHelper;
 
-public class ClutchModule extends Module {
+public class ClutchClassicModule extends Module {
     private static final long KNOCKBACK_WINDOW_MS = 500L;
 
-    public static ClutchModule instance;
+    public static ClutchClassicModule instance;
     public static SliderSetting minFall, delayVal;
     public static ButtonSetting onKb, voidOnly;
 
-    private volatile long lastKnockbackAt;
-    private long conditionSince;
+    private final TimerUtils knockbackTimer = new TimerUtils();
+    private final TimerUtils conditionTimer = new TimerUtils();
     private boolean enabledScaffold;
 
-    public ClutchModule(int key) {
+    public ClutchClassicModule(int key) {
         super("Clutch", Category.player, key);
         instance = this;
     }
@@ -36,7 +37,7 @@ public class ClutchModule extends Module {
 
     @Override
     public void onKnockback(S12PacketEntityVelocity packet, long now) {
-        this.lastKnockbackAt = now;
+        this.knockbackTimer.set(now);
     }
 
     @Override
@@ -46,7 +47,7 @@ public class ClutchModule extends Module {
             return;
         }
 
-        ScaffoldModule scaffold = ScaffoldModule.instance;
+        ScaffoldClassicModule scaffold = ScaffoldClassicModule.instance;
         if (scaffold == null) {
             throw new IllegalStateException("Clutch requires the Scaffold module");
         }
@@ -67,34 +68,34 @@ public class ClutchModule extends Module {
         }
 
         boolean knockbackCondition = !onKb.isToggled()
-                || now - this.lastKnockbackAt <= KNOCKBACK_WINDOW_MS;
+                || now - this.knockbackTimer.get() <= KNOCKBACK_WINDOW_MS;
         if (!knockbackCondition || scaffold.isEnabled()) {
-            this.conditionSince = 0L;
+            this.conditionTimer.clear();
             return;
         }
 
-        if (this.conditionSince == 0L) {
-            this.conditionSince = now;
+        if (this.conditionTimer.get() == 0L) {
+            this.conditionTimer.set(now);
         }
-        if (now - this.conditionSince < (long) delayVal.getInput()) {
+        if (now - this.conditionTimer.get() < (long) delayVal.getInput()) {
             return;
         }
 
         scaffold.enable();
         this.enabledScaffold = scaffold.isEnabled();
-        this.conditionSince = 0L;
+        this.conditionTimer.clear();
     }
 
     @Override
     public void onDisable() {
         releaseScaffold();
-        this.lastKnockbackAt = 0L;
+        this.knockbackTimer.clear();
     }
 
     private void releaseScaffold() {
-        this.conditionSince = 0L;
+        this.conditionTimer.clear();
         if (this.enabledScaffold) {
-            ScaffoldModule scaffold = ScaffoldModule.instance;
+            ScaffoldClassicModule scaffold = ScaffoldClassicModule.instance;
             if (scaffold != null && scaffold.isEnabled()) {
                 scaffold.disable();
             }

@@ -8,6 +8,7 @@ import omg.depchaivl.ryause.module.Module;
 import omg.depchaivl.ryause.module.ModuleManager;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.entity.Entity;
@@ -25,7 +26,7 @@ public class AntiBotModule extends Module {
     public static AntiBotModule instance;
     public static SliderSetting spawnDelay, respawnDelay, pitSpawn;
     public static ButtonSetting printWorldJoin;
-    public static long respawnTime;
+    public static final TimerUtils respawnTimer = new TimerUtils();
 
     public AntiBotModule(int key) {
         super("AntiBot", Category.world, key);
@@ -47,13 +48,13 @@ public class AntiBotModule extends Module {
     public void onDisable() {
         BotCheck.recentlySpawned.clear();
         BotCheck.resetWatchdog();
-        respawnTime = 0;
+        respawnTimer.clear();
     }
 
     @Override
     public void onChat(ClientChatReceivedEvent e, String s) {
         if (respawnDelay.isNotDefault() && s.equals("You have respawned!")) {
-            respawnTime = System.currentTimeMillis();
+            respawnTimer.reset();
         }
     }
 
@@ -84,7 +85,7 @@ public class AntiBotModule extends Module {
             if (pitSpawn.isNotDefault() && entity.posY >= pitSpawn.getInput()) {
                 return true;
             }
-            if (respawnTime != 0L && (d = respawnDelay.getInput() * 1000.0) > 0.0 && (double) (System.currentTimeMillis() - respawnTime) < d) {
+            if (respawnTimer.get() != 0L && (d = respawnDelay.getInput() * 1000.0) > 0.0 && (double) respawnTimer.elapsed() < d) {
                 return true;
             }
         }

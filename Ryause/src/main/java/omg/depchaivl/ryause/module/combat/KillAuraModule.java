@@ -10,7 +10,7 @@ import omg.depchaivl.ryause.module.ModuleManager;
 import omg.depchaivl.ryause.module.player.AutoBlockinModule;
 import omg.depchaivl.ryause.module.player.AutoLadderModule;
 import omg.depchaivl.ryause.module.player.BedAuraModule;
-import omg.depchaivl.ryause.module.player.ScaffoldModule;
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
 import omg.depchaivl.ryause.module.render.DamageTagsModule;
 import omg.depchaivl.ryause.module.render.TargetHudModule;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
@@ -23,6 +23,7 @@ import omg.depchaivl.ryause.util.ItemUtils;
 import omg.depchaivl.ryause.util.KeyUtils;
 import omg.depchaivl.ryause.util.MathUtils;
 import omg.depchaivl.ryause.util.PacketUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
 import omg.depchaivl.ryause.util.RotationManager;
 import omg.depchaivl.ryause.util.RotationUtils;
@@ -136,18 +137,6 @@ public class KillAuraModule extends Module {
         }
     }
 
-    private static class Timer {
-        long last = 0L;
-
-        void reset() {
-            this.last = System.currentTimeMillis();
-        }
-
-        boolean passed(long ms) {
-            return System.currentTimeMillis() - this.last >= ms;
-        }
-    }
-
     public static AutoBlock autoBlock = AutoBlock.Manual;
     public static Rotation rotation = Rotation.Silent;
     public static Sort sort = Sort.Distance;
@@ -161,7 +150,7 @@ public class KillAuraModule extends Module {
     public static int blockState = -1;
     public static double attackRange, swingRange, blockRange, scanRangeSq;
     public static double currentAps;
-    private static final Timer attackTimer = new Timer();
+    private static final TimerUtils attackTimer = new TimerUtils();
     private static long attackDelay;
     private static boolean attackQueued;
     private static int forcedAttacks;
@@ -182,14 +171,14 @@ public class KillAuraModule extends Module {
     private static volatile boolean lagNewHolding;
     private static boolean lagNewActive, lagNewNoAttack, lagNewActed, lagNewHit, lagNewAttackTick, lagNewTimeout;
     private static int lagNewStage;
-    private static long lagNewFlushedAt;
+    private static final TimerUtils lagNewFlushTimer = new TimerUtils();
     /** LAG_NEW leaving on the tick after its block: let go after the movement packet, release next tick. */
     private static boolean lagNewExitPending, lagNewFinishExit;
     /** LAG_NEW inbound hold (Grim Post), see lagNewReceive. */
     private static final List<Packet<?>> lagNewInbound = new ArrayList<Packet<?>>();
     private static volatile boolean lagNewInboundHold;
     private static INetHandler lagNewInboundHandler;
-    private static long lagNewInboundSince;
+    private static final TimerUtils lagNewInboundTimer = new TimerUtils();
     private static int lagAccumulator;
     private static double dualAccumulator;
     private static int dualSwaps;
@@ -199,12 +188,12 @@ public class KillAuraModule extends Module {
     private static boolean releasing;
     private static boolean droppedDig;
     private static boolean passedRightClick;
-    private static long damageBlockAt;
+    private static final TimerUtils damageBlockTimer = new TimerUtils();
     private static int enabledTick;
     private static int unused107101;
     private static boolean unused107108;
     public static boolean bedAuraRotated;
-    private static long hudSince = -1L;
+    private static final TimerUtils hudTimer = new TimerUtils();
     private static Animation hudFade;
     private static String hudName = "";
     private static float hudHealth;
@@ -314,7 +303,7 @@ public class KillAuraModule extends Module {
     private static boolean smoothReturn() {
         Minecraft mc = mc();
         if (!rotationSmoothing.isAtMin() && (mc.objectMouseOver == null || mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.MISS)
-                && !ScaffoldModule.active && !AutoBlockinModule.active && AutoLadderModule.target == null && BedAuraModule.target == null) {
+                && !ScaffoldClassicModule.active && !AutoBlockinModule.active && AutoLadderModule.target == null && BedAuraModule.target == null) {
             ItemStack itemStack = mc.thePlayer.getHeldItem();
             Item item = itemStack == null ? null : itemStack.getItem();
             if (item != null) {
@@ -366,12 +355,12 @@ public class KillAuraModule extends Module {
             }
         }
         Module targetHud = ModuleManager.enabled("TargetHUD");
-        if (targetHud != null && TargetHudModule.mode != TargetHudModule.Mode.Disabled && hudSince != -1L) {
+        if (targetHud != null && TargetHudModule.mode != TargetHudModule.Mode.Disabled && hudTimer.get() != -1L) {
             double ratio;
-            long age = System.currentTimeMillis() - hudSince;
+            long age = hudTimer.elapsed();
             if (age >= HUD_HOLD + HUD_FADE) {
                 hudFade = null;
-                hudSince = -1L;
+                hudTimer.set(-1L);
                 return;
             }
             if (age >= HUD_HOLD && hudFade == null) {
@@ -567,7 +556,7 @@ public class KillAuraModule extends Module {
     public void onEnable() {
         disabled = false;
         hudFade = null;
-        hudSince = -1L;
+        hudTimer.set(-1L);
         enabledTick = mc().thePlayer.ticksExisted;
     }
 
@@ -608,7 +597,7 @@ public class KillAuraModule extends Module {
                         break;
                     }
                     case Damage: {
-                        if (System.currentTimeMillis() - damageBlockAt < 800L) {
+                        if (damageBlockTimer.elapsed() < 800L) {
                             setBlocking(true, false);
                             break;
                         }
@@ -736,7 +725,7 @@ public class KillAuraModule extends Module {
         badSwapTicks = 0;
         noAttackTicks = 0;
         dualAccumulator = 0;
-        damageBlockAt = 0L;
+        damageBlockTimer.clear();
         attackDelay = 0L;
         release(true);
     }
@@ -767,7 +756,7 @@ public class KillAuraModule extends Module {
                 if (ItemUtils.isSword(mc.thePlayer.inventory.getStackInSlot(p.getSlotId()))) {
                     KeyBinding.setKeyBindState(mc.gameSettings.keyBindUseItem.getKeyCode(), false);
                     badSwapTicks = 1;
-                } else if (rightDown() && !ScaffoldModule.active) {
+                } else if (rightDown() && !ScaffoldClassicModule.active) {
                     ItemStack itemStack = mc.thePlayer.inventory.getStackInSlot(PacketUtils.previousServerSlot);
                     if (itemStack != null && itemStack.getItem() instanceof ItemSword) {
                         KeyBinding.setKeyBindState(mc.gameSettings.keyBindUseItem.getKeyCode(), true);
@@ -941,12 +930,12 @@ public class KillAuraModule extends Module {
             setTarget(null);
             return;
         }
-        if (ScaffoldModule.active && ScaffoldModule.autoSwap.isToggled() && PacketUtils.slotPost != mc.thePlayer.inventory.currentItem) {
+        if (ScaffoldClassicModule.active && ScaffoldClassicModule.autoSwap.isToggled() && PacketUtils.slotPost != mc.thePlayer.inventory.currentItem) {
             setTarget(null);
             return;
         }
         boolean enemiesOnly = false;
-        boolean fireballs = attackFireballs.isToggled() && Math.abs(System.currentTimeMillis() - PlayerUtils.lastFireball) > 700L;
+        boolean fireballs = attackFireballs.isToggled() && PlayerUtils.fireballTimer.passed(700L);
         double nearest = -1.0;
         double nearestFireball = -1.0;
         EntityLivingBase nearestEntity = null;
@@ -1096,7 +1085,7 @@ public class KillAuraModule extends Module {
     }
 
     private static boolean slotFree(boolean attack) {
-        return ScaffoldModule.pauseForKillAura() && BedAuraModule.allowsKillAura(attack);
+        return ScaffoldClassicModule.pauseForKillAura() && BedAuraModule.allowsKillAura(attack);
     }
 
     private static boolean dropWindowItems(S30PacketWindowItems p) {
@@ -1152,7 +1141,7 @@ public class KillAuraModule extends Module {
         if (target != null) {
             if (inSwingRange) {
                 hudFade = null;
-                hudSince = System.currentTimeMillis();
+                hudTimer.reset();
                 updateRotations();
                 if (!rotationSmoothing.isAtMin()) {
                     lastClientYaw = mc.thePlayer.rotationYaw;
@@ -1371,7 +1360,7 @@ public class KillAuraModule extends Module {
                     } else if (ModuleManager.enabled("Displace") != null && DisplaceModule.killAura.isToggled()) {
                         if (DisplaceModule.queued) {
                             attack = false;
-                        } else if (DisplaceModule.lastAt > 0L && Math.abs(System.currentTimeMillis() - DisplaceModule.lastAt) < 60L) {
+                        } else if (DisplaceModule.lastTimer.get() > 0L && DisplaceModule.lastTimer.within(60L)) {
                             DisplaceModule.rearm();
                         } else if (!forced) {
                             if (DisplaceModule.holding) {
@@ -1465,7 +1454,7 @@ public class KillAuraModule extends Module {
             // first tick active (!f$r2()): k = blocking ? 0 : 1
             lagNewActive = true;
             lagNewStage = serverBlocking ? 0 : 1;
-            lagNewFlushedAt = now;
+            lagNewFlushTimer.set(now);
             blockState = 0;
         }
         lagNewNoAttack = false;
@@ -1479,7 +1468,7 @@ public class KillAuraModule extends Module {
         } else if (lagNewStage == 1 || lagNewStage == 6) {
             lagNewStage = 2;
         }
-        lagNewTimeout = now - lagNewFlushedAt >= 329L;
+        lagNewTimeout = lagNewFlushTimer.elapsed() >= 329L;
         if (lagNewStage == 10) {
             lagNewStage = 11;
         } else if (lagNewTimeout || lagNewStage == 2 || lagNewStage == 5 || lagNewStage == 6) {
@@ -1576,15 +1565,15 @@ public class KillAuraModule extends Module {
             }
             setBlocking(true, true);
             lagNewStage = 10;
-            lagNewInboundSince = System.currentTimeMillis();
+            lagNewInboundTimer.reset();
             lagNewInboundHold = true;
         } else if (lagNewStage == 11) {
             release(false);
-            lagNewFlushedAt = System.currentTimeMillis();
+            lagNewFlushTimer.reset();
             lagNewHolding = true;
             lagNewStage = 0;
             lagNewReleaseInbound();
-        } else if (lagNewInboundHold && System.currentTimeMillis() - lagNewInboundSince >= 329L) {
+        } else if (lagNewInboundHold && lagNewInboundTimer.passed(329L)) {
             lagNewReleaseInbound();
         }
     }
@@ -1723,7 +1712,7 @@ public class KillAuraModule extends Module {
     @Override
     public void onKnockback(S12PacketEntityVelocity packet, long now) {
         knockbackArrived = true;
-        if (!attackOnDamage.isAtMin() && now - PacketUtils.lastVelocity > 250L) {
+        if (!attackOnDamage.isAtMin() && PacketUtils.velocityTimer.passed(250L)) {
             forceAttacks((int) attackOnDamage.getInput());
         }
     }

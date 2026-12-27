@@ -1,5 +1,7 @@
 package omg.depchaivl.ryause.module.player;
 
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
+
 import omg.depchaivl.ryause.util.BlockUtils;
 import omg.depchaivl.ryause.util.ItemUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
@@ -45,7 +47,7 @@ public class AutoToolModule extends Module {
     @Override
     public void onUpdate() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (!mc.inGameHasFocus || mc.currentScreen != null || ScaffoldModule.active || AutoBlockinModule.active || disableHoldingBlocks.enabled && PlayerUtils.holdingScaffoldBlock()
+        if (!mc.inGameHasFocus || mc.currentScreen != null || ScaffoldClassicModule.active || AutoBlockinModule.active || disableHoldingBlocks.enabled && PlayerUtils.holdingScaffoldBlock()
                 || requireMouseDown.enabled && !Mouse.isButtonDown(0) || disableRightClick.enabled && Mouse.isButtonDown(1)) {
             swapBack();
             this.swapped = false;

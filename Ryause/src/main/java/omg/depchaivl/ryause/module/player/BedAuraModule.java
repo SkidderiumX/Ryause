@@ -1,5 +1,7 @@
 package omg.depchaivl.ryause.module.player;
 
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
+
 import omg.depchaivl.ryause.client.Chat;
 import omg.depchaivl.ryause.client.Hypixel;
 import omg.depchaivl.ryause.client.Overlay;
@@ -449,7 +451,7 @@ public class BedAuraModule extends Module {
         if (PlayerUtils.isAdventure() || Hypixel.state == Hypixel.State.BRIDGE_PRACTICE) {
             return;
         }
-        if (Overlay.screenOpen() || ScaffoldModule.active || AutoLadderModule.target != null || AutoBlockinModule.active
+        if (Overlay.screenOpen() || ScaffoldClassicModule.active || AutoLadderModule.target != null || AutoBlockinModule.active
                 || prioritizeKillAura.isToggled() && KillAuraModule.target != null) {
             if (target != null) {
                 if (progress != 0.0f) {

@@ -19,6 +19,7 @@ import omg.depchaivl.ryause.util.Render3D;
 import omg.depchaivl.ryause.util.RenderUtils;
 import omg.depchaivl.ryause.util.Strings;
 import omg.depchaivl.ryause.util.Theme;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockButton;
 import net.minecraft.block.BlockDaylightDetector;
@@ -113,7 +114,7 @@ public class SpeedBuildersModule extends Module {
     private static List<BlockPos> waiting;
     private static String status, theme, themeKey;
     private static int timeTicks;
-    private static long timeFadeAt;
+    private static final TimerUtils timeFadeTimer = new TimerUtils();
     private static ItemStack lastItem;
     private static Map<BlockPos, Integer> highlights;
     private static Map<IBlockState, Integer> missing;
@@ -889,13 +890,13 @@ public class SpeedBuildersModule extends Module {
             int alpha;
             long now = System.currentTimeMillis();
             if (state == 4 && timeTicks > 0) {
-                timeFadeAt = -1L;
+                timeFadeTimer.set(-1L);
                 alpha = 240;
             } else {
-                if (timeFadeAt == -1L) {
-                    timeFadeAt = now;
+                if (timeFadeTimer.get() == -1L) {
+                    timeFadeTimer.set(now);
                 }
-                long l = now - timeFadeAt;
+                long l = timeFadeTimer.elapsed();
                 alpha = l < 125L ? (int) (240.0f - (float) l / 125.0f * 240.0f) : 0;
             }
             if (alpha > 0) {
@@ -1150,7 +1151,7 @@ public class SpeedBuildersModule extends Module {
         lastState = 0;
         state = 0;
         ticks = 0;
-        timeFadeAt = 0;
+        timeFadeTimer.clear();
         status = null;
         lastItem = null;
         center = null;

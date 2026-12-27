@@ -523,7 +523,7 @@
   ]
  },
  {
-  "cls": "R310",
+  "cls": "RBT",
   "name": "Backtrack",
   "category": "network",
   "enabled": false,
@@ -532,116 +532,9 @@
   "key": 0,
   "lite": true,
   "failed": null,
-  "settings": [
-   {
-    "t": "desc",
-    "name": "Attack previous positions."
-   },
-   {
-    "t": "slider",
-    "name": "Delay",
-    "prefix": "",
-    "suffix": "ms",
-    "value": 150.0,
-    "min": 50.0,
-    "max": 1500.0,
-    "step": 50.0,
-    "options": null,
-    "labels": null
-   },
-   {
-    "t": "slider",
-    "name": "Distance (min)",
-    "prefix": "",
-    "suffix": "",
-    "value": 2.7,
-    "min": 0.0,
-    "max": 8.0,
-    "step": 0.1,
-    "options": null,
-    "labels": null
-   },
-   {
-    "t": "slider",
-    "name": "Distance (max)",
-    "prefix": "",
-    "suffix": "",
-    "value": 5.0,
-    "min": 2.0,
-    "max": 8.0,
-    "step": 0.1,
-    "options": null,
-    "labels": null
-   },
-   {
-    "t": "slider",
-    "name": "Cooldown",
-    "prefix": "",
-    "suffix": "s",
-    "value": 0.0,
-    "min": 0.0,
-    "max": 8.0,
-    "step": 0.1,
-    "options": null,
-    "labels": {
-     "0.0": "§cDisabled"
-    }
-   },
-   {
-    "t": "slider",
-    "name": "FOV",
-    "prefix": "",
-    "suffix": "",
-    "value": 360.0,
-    "min": 20.0,
-    "max": 360.0,
-    "step": 5.0,
-    "options": null,
-    "labels": null
-   },
-   {
-    "t": "toggle",
-    "name": "Disable adventure",
-    "value": true
-   },
-   {
-    "t": "toggle",
-    "name": "Disable while chasing",
-    "value": false
-   },
-   {
-    "t": "toggle",
-    "name": "Flush on damage",
-    "value": true
-   },
-   {
-    "t": "toggle",
-    "name": "Ignore teammates",
-    "value": true
-   },
-   {
-    "t": "toggle",
-    "name": "Show server position",
-    "value": false
-   },
-   {
-    "t": "toggle",
-    "name": "Only hittable",
-    "value": false
-   },
-   {
-    "t": "toggle",
-    "name": "Only movement",
-    "value": false
-   },
-   {
-    "t": "toggle",
-    "name": "Weapon only",
-    "value": false
-   }
-  ]
+  "settings": []
  },
- {
+  {
   "cls": "R131",
   "name": "ClickAssist",
   "category": "combat",
@@ -1601,65 +1494,7 @@
    }
   ]
  },
- {
-  "cls": "ClutchTestModule",
-  "name": "Clutch Test",
-  "category": "player",
-  "enabled": false,
-  "noToggle": false,
-  "hidden": false,
-  "key": 0,
-  "lite": false,
-  "failed": null,
-  "settings": [
-   {
-    "t": "desc",
-    "name": "Places blocks during knockback to clutch a fall."
-   },
-   {
-    "t": "slider",
-    "name": "Min fall",
-    "prefix": "",
-    "suffix": " blocks",
-    "value": 2.0,
-    "min": 0.0,
-    "max": 5.0,
-    "step": 0.5,
-    "options": null,
-    "labels": null
-   },
-   {
-    "t": "slider",
-    "name": "Delay",
-    "prefix": "",
-    "suffix": " ms",
-    "value": 0.0,
-    "min": 0.0,
-    "max": 100.0,
-    "step": 1.0,
-    "options": null,
-    "labels": null
-   },
-   {
-    "t": "slider",
-    "name": "FOV",
-    "prefix": "",
-    "suffix": "°",
-    "value": 120.0,
-    "min": 1.0,
-    "max": 360.0,
-    "step": 1.0,
-    "options": null,
-    "labels": null
-   },
-   {
-    "t": "toggle",
-    "name": "Only-Void",
-    "value": false
-   }
-  ]
- },
- {
+  {
   "cls": "ClutchModule",
   "name": "Clutch",
   "category": "player",
@@ -1670,6 +1505,22 @@
   "lite": false,
   "failed": null,
   "settings": [
+   {
+    "t": "mode",
+    "name": "Mode",
+    "prefix": "",
+    "suffix": "",
+    "value": 0.0,
+    "min": 0.0,
+    "max": 1.0,
+    "step": 1.0,
+    "options": [
+     "Classic",
+     "Modern"
+    ],
+    "labels": null
+   },
+
    {
     "t": "desc",
     "name": "Enables Scaffold when a fall reaches the configured distance."
@@ -1707,7 +1558,34 @@
     "t": "toggle",
     "name": "Void-only",
     "value": false
+   },
+   {
+    "t": "desc",
+    "name": "Automatically block clutches for you to prevent falling off."
+   },
+   {
+    "t": "slider",
+    "name": "Reach",
+    "prefix": "",
+    "suffix": " blocks",
+    "value": 6.0,
+    "min": 2.0,
+    "max": 10.0,
+    "step": 0.1,
+    "options": null,
+    "labels": null
+   },
+   {
+    "t": "toggle",
+    "name": "Look",
+    "value": true
+   },
+   {
+    "t": "toggle",
+    "name": "SafeWalk",
+    "value": false
    }
+  
   ]
  },
  {
@@ -4068,8 +3946,8 @@
    }
   ]
  },
- {
-  "cls": "R339",
+  {
+  "cls": "RS2",
   "name": "Scaffold",
   "category": "player",
   "enabled": false,
@@ -4079,6 +3957,21 @@
   "lite": true,
   "failed": null,
   "settings": [
+   {
+    "t": "mode",
+    "name": "Mode",
+    "prefix": "",
+    "suffix": "",
+    "value": 0.0,
+    "min": 0.0,
+    "max": 1.0,
+    "step": 1.0,
+    "options": [
+     "Classic",
+     "Modern"
+    ],
+    "labels": null
+   },
    {
     "t": "slider",
     "name": "Motion",
@@ -4445,9 +4338,20 @@
     "name": "Tower",
     "value": false
    }
+  
   ]
- },
- {
+ }, {
+  "cls": "RAN",
+  "name": "Animations Test",
+  "category": "render",
+  "enabled": false,
+  "noToggle": false,
+  "hidden": false,
+  "key": 0,
+  "lite": true,
+  "failed": null,
+  "settings": []
+ },   {
   "cls": "R531",
   "name": "Tower",
   "category": "player",
@@ -8185,6 +8089,11 @@
    {
     "t": "button",
     "name": "Browse online",
+    "value": false
+   },
+   {
+    "t": "button",
+    "name": "Browse user profiles",
     "value": false
    },
    {

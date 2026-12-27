@@ -12,6 +12,7 @@ import omg.depchaivl.ryause.util.GlowShader;
 import omg.depchaivl.ryause.util.RenderUtils;
 import omg.depchaivl.ryause.util.Strings;
 import omg.depchaivl.ryause.util.Theme;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.renderer.GlStateManager;
 import org.lwjgl.opengl.GL11;
 
@@ -44,7 +45,7 @@ public class TargetHudModule extends Module {
     private static double shown;
     private static double target = -1.0;
     private static double from = -1.0;
-    private static long changedAt = -1L;
+    private static final TimerUtils changedTimer = new TimerUtils();
 
     public TargetHudModule(int key) {
         super("TargetHUD", Category.render, key);
@@ -76,7 +77,7 @@ public class TargetHudModule extends Module {
 
     @Override
     public void onDisable() {
-        changedAt = -1L;
+        changedTimer.set(-1L);
         from = target = (double) -1L;
     }
 
@@ -127,12 +128,12 @@ public class TargetHudModule extends Module {
         int by = y2;
         if (target != -1.0) {
             long now = System.currentTimeMillis();
-            long age = now - changedAt;
+            long age = changedTimer.elapsed();
             long dur = 125L;
             if (d != target) {
                 from = age > dur ? target : shown;
                 target = d;
-                changedAt = now;
+                changedTimer.set(now);
             } else if (age <= dur) {
                 double t = Math.min(1.0, (double) age / (double) dur);
                 shown = from + (target - from) * t;
@@ -186,7 +187,7 @@ public class TargetHudModule extends Module {
             target = d;
         } else {
             long now = System.currentTimeMillis();
-            long age = now - changedAt;
+            long age = changedTimer.elapsed();
             long dur = !falling ? 500L : 800L;
             if (d == target) {
                 if (age > dur) {
@@ -203,7 +204,7 @@ public class TargetHudModule extends Module {
                     from = target;
                 }
                 target = d;
-                changedAt = now;
+                changedTimer.set(now);
             }
         }
         d = shown;
@@ -249,7 +250,7 @@ public class TargetHudModule extends Module {
     @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
     public void onRenderWorld(net.minecraftforge.client.event.RenderWorldLastEvent e) {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
-        if (!renderEsp.isToggled() || mc.thePlayer == null || mc.theWorld == null || omg.depchaivl.ryause.module.network.BacktrackModule.ghost != null) {
+        if (!renderEsp.isToggled() || mc.thePlayer == null || mc.theWorld == null || omg.depchaivl.ryause.module.backtrack.BacktrackModule.hasGhostTarget()) {
             return;
         }
         if (omg.depchaivl.ryause.module.combat.KillAuraModule.target != null) {

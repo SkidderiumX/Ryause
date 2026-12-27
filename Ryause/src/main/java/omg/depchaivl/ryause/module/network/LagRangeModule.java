@@ -10,7 +10,7 @@ import omg.depchaivl.ryause.module.ModuleManager;
 import omg.depchaivl.ryause.module.SettingsModule;
 import omg.depchaivl.ryause.module.combat.KillAuraModule;
 import omg.depchaivl.ryause.module.player.BedAuraModule;
-import omg.depchaivl.ryause.module.player.ScaffoldModule;
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
 import omg.depchaivl.ryause.module.setting.SliderSetting;
 import omg.depchaivl.ryause.module.world.AntiBotModule;
@@ -23,6 +23,7 @@ import omg.depchaivl.ryause.util.PacketUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
 import omg.depchaivl.ryause.util.Render3D;
 import omg.depchaivl.ryause.util.Theme;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityOtherPlayerMP;
@@ -68,7 +69,7 @@ public class LagRangeModule extends Module {
     private static final AtomicReference<Vec3> ghostPos = new AtomicReference<Vec3>();
     private static boolean caughtUp;
     private static long delay;
-    private static long startedAt;
+    private static final TimerUtils startTimer = new TimerUtils();
     private static long maxTime;
     private static int randomPause;
     private static boolean flushNext;
@@ -143,7 +144,7 @@ public class LagRangeModule extends Module {
             target = player;
         }
         delay += (long) MathUtils.randomRange(-12, 12);
-        startedAt = System.currentTimeMillis();
+        startTimer.reset();
         maxTime = (long) (maxLagTime.getInput() * 1000.0);
         int n = (int) (maxTime / 11L);
         maxTime += (long) MathUtils.randomRange(-n, n);
@@ -245,7 +246,7 @@ public class LagRangeModule extends Module {
         if (delayClose.isAtMin() && delayFar.isAtMin()) {
             return false;
         }
-        if (ScaffoldModule.active) {
+        if (ScaffoldClassicModule.active) {
             return false;
         }
         if (mc.thePlayer.capabilities.allowFlying || disableAdventure.isToggled() && PlayerUtils.isAdventure()) {
@@ -308,7 +309,7 @@ public class LagRangeModule extends Module {
         updateRanges();
         long now = System.currentTimeMillis();
         if (target != null) {
-            if (now - startedAt > maxTime) {
+            if (startTimer.elapsed() > maxTime) {
                 stop();
                 return;
             }
@@ -386,7 +387,7 @@ public class LagRangeModule extends Module {
                 }
                 return;
             }
-            if (target == null && randomLag.isToggled() && nearest > randomRangeSq && startedAt != 0L && now > startedAt + randomPause && lookingAtNothing()) {
+            if (target == null && randomLag.isToggled() && nearest > randomRangeSq && startTimer.get() != 0L && startTimer.elapsed() > randomPause && lookingAtNothing()) {
                 start(null, 0.0);
             }
         }

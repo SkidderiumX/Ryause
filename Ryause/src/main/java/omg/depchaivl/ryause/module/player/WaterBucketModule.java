@@ -1,6 +1,7 @@
 package omg.depchaivl.ryause.module.player;
 
 import omg.depchaivl.ryause.util.PlayerUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import omg.depchaivl.ryause.module.Category;
 import omg.depchaivl.ryause.module.Module;
 import omg.depchaivl.ryause.module.ModuleManager;
@@ -21,7 +22,7 @@ public class WaterBucketModule extends Module {
     public static SliderSetting minimumFallDistance;
     public static ButtonSetting pickupWater, silentAim, switchToItem;
     private static long stage;
-    private static long placedAt;
+    private static final TimerUtils placeTimer = new TimerUtils();
     private static float aimPitch;
 
     public WaterBucketModule(int key) {
@@ -71,7 +72,7 @@ public class WaterBucketModule extends Module {
         if (stage == 1L) {
             boolean reset = false;
             if (!mc.thePlayer.onGround) {
-                if (Math.abs(System.currentTimeMillis() - placedAt) > 500L) {
+                if (placeTimer.passed(500L)) {
                     reset = true;
                 }
             } else {
@@ -115,14 +116,13 @@ public class WaterBucketModule extends Module {
                     }
                     return;
                 }
-                long now = System.currentTimeMillis();
-                if (Math.abs(now - placedAt) >= 500L) {
+                if (placeTimer.passed(500L)) {
                     MovingObjectPosition m = target();
                     if (m == null) {
                         return;
                     }
                     if (holding(Items.water_bucket) || switchToItem.enabled && select(slot)) {
-                        placedAt = now;
+                        placeTimer.reset();
                         use(m);
                         stage = 1L;
                         return;
@@ -141,7 +141,7 @@ public class WaterBucketModule extends Module {
     @Override
     public void onDisable() {
         stage = 0L;
-        placedAt = 0L;
+        placeTimer.clear();
         aimPitch = 0.0f;
     }
 

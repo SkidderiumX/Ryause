@@ -6,13 +6,14 @@ import omg.depchaivl.ryause.client.ProfileRepo;
 import omg.depchaivl.ryause.client.Profiles;
 import omg.depchaivl.ryause.gui.OnlineProfilesScreen;
 import omg.depchaivl.ryause.module.setting.ButtonSetting;
+import omg.depchaivl.ryause.util.TimerUtils;
 
 import java.awt.Desktop;
 import java.io.File;
 
 public class ProfileManagerModule extends Module {
-    private long lastPress;
-    public static ButtonSetting createProfile, loadProfiles, browseOnline, openFolder, removeDefault;
+    private final TimerUtils pressTimer = new TimerUtils();
+    public static ButtonSetting createProfile, loadProfiles, browseOnline, browseCommunity, openFolder, removeDefault;
 
     public ProfileManagerModule(Category category, int key) {
         super(Profiles.MANAGER_NAME, category, key);
@@ -23,17 +24,17 @@ public class ProfileManagerModule extends Module {
         createProfile = (ButtonSetting) ModuleManager.setting(this, "Create profile");
         loadProfiles = (ButtonSetting) ModuleManager.setting(this, "Load profiles");
         browseOnline = (ButtonSetting) ModuleManager.setting(this, "Browse online");
+        browseCommunity = (ButtonSetting) ModuleManager.setting(this, "Browse user profiles");
         openFolder = (ButtonSetting) ModuleManager.setting(this, "Open folder");
         removeDefault = (ButtonSetting) ModuleManager.setting(this, "Remove default profile");
     }
 
     private boolean cooldown() {
-        long l = System.currentTimeMillis();
-        if (Math.abs(this.lastPress - l) < 500L) {
+        if (this.pressTimer.within(500L)) {
             Chat.print("&cYou are on cooldown.");
             return false;
         }
-        this.lastPress = l;
+        this.pressTimer.reset();
         return true;
     }
 
@@ -62,7 +63,12 @@ public class ProfileManagerModule extends Module {
             }
         } else if (b == browseOnline) {
             if (this.cooldown()) {
-                ProfileRepo.fetch(false);
+                ProfileRepo.openOfficial();
+                mc.addScheduledTask(() -> mc.displayGuiScreen(new OnlineProfilesScreen()));
+            }
+        } else if (b == browseCommunity) {
+            if (this.cooldown()) {
+                ProfileRepo.openCommunity();
                 mc.addScheduledTask(() -> mc.displayGuiScreen(new OnlineProfilesScreen()));
             }
         } else if (b == openFolder) {

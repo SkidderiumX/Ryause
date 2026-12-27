@@ -1,5 +1,7 @@
 package omg.depchaivl.ryause.module.player;
 
+import omg.depchaivl.ryause.module.scaffold.classic.ScaffoldClassicModule;
+
 import omg.depchaivl.ryause.client.Chat;
 import omg.depchaivl.ryause.client.Overlay;
 import omg.depchaivl.ryause.module.Category;
@@ -13,6 +15,7 @@ import omg.depchaivl.ryause.util.PacketUtils;
 import omg.depchaivl.ryause.util.PlayerUtils;
 import omg.depchaivl.ryause.util.RenderUtils;
 import omg.depchaivl.ryause.util.RotationUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
@@ -64,7 +67,8 @@ public class AutoBlockinModule extends Module {
     private static int percentColor;
     private static float percentHalfWidth;
     private static float enclosed;
-    private static long startedAt, stoppedAt;
+    private static final TimerUtils startTimer = new TimerUtils();
+    private static final TimerUtils stopTimer = new TimerUtils();
     private static boolean middleHeld;
     private static boolean waitRelease;
     private static int previousSlot = -1, blockSlot = -1;
@@ -120,7 +124,7 @@ public class AutoBlockinModule extends Module {
     public float[] getRotations(float yaw, float pitch) {
         Minecraft mc = mc();
         if (!Chat.inWorld() || !mc.inGameHasFocus || PlayerUtils.isAdventure() || mc.currentScreen != null && !Overlay.ownScreen() || !PacketUtils.noUseOrDig()
-                || ScaffoldModule.active || disableInCreative.isToggled() && PlayerUtils.isCreative()) {
+                || ScaffoldClassicModule.active || disableInCreative.isToggled() && PlayerUtils.isCreative()) {
             if (middleHeld) {
                 stop();
             } else if (active) {
@@ -153,7 +157,7 @@ public class AutoBlockinModule extends Module {
             }
             PlayerUtils.setSlot(blockSlot, false);
             active = true;
-            startedAt = System.currentTimeMillis();
+            startTimer.reset();
             resetSteps();
             resetAim();
             captureFacings();
@@ -615,7 +619,7 @@ public class AutoBlockinModule extends Module {
     private static void reset() {
         if (active) {
             active = false;
-            stoppedAt = System.currentTimeMillis();
+            stopTimer.reset();
         }
         middleHeld = false;
         roundUp = true;
@@ -747,7 +751,7 @@ public class AutoBlockinModule extends Module {
             int a;
             long age;
             if (!active) {
-                age = now - stoppedAt;
+                age = stopTimer.elapsed();
                 if (age >= 125L) {
                     a = 0;
                     percentText = null;
@@ -755,7 +759,7 @@ public class AutoBlockinModule extends Module {
                     a = (int) ((float) 240 - (float) age / (float) 125L * (float) 240);
                 }
             } else {
-                age = now - startedAt;
+                age = startTimer.elapsed();
                 if (age >= 125L) {
                     a = 240;
                 } else {

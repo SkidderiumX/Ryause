@@ -15,6 +15,7 @@ import omg.depchaivl.ryause.util.Render3D;
 import omg.depchaivl.ryause.util.RenderUtils;
 import omg.depchaivl.ryause.util.Strings;
 import omg.depchaivl.ryause.util.Theme;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityOtherPlayerMP;
 import net.minecraft.client.network.NetworkPlayerInfo;
@@ -43,8 +44,8 @@ public class SkyWarsModule extends Module {
     private static List<InfoHud.Line> enemies;
     public static final HashMap<String, Long> strength = new HashMap<String, Long>();
     private static final HashMap<EntityOtherPlayerMP, Long> ghosts = new HashMap<EntityOtherPlayerMP, Long>();
-    public static long pearlAt;
-    private static long countdownAt;
+    public static final TimerUtils pearlTimer = new TimerUtils();
+    private static final TimerUtils countdownTimer = new TimerUtils();
     private static final String TIME_WARP = "§b§l";
 
     public SkyWarsModule(int key) {
@@ -118,8 +119,8 @@ public class SkyWarsModule extends Module {
 
     private static void reset() {
         strength.clear();
-        countdownAt = 0L;
-        pearlAt = 0L;
+        countdownTimer.clear();
+        pearlTimer.clear();
         ghosts.clear();
         if (enemies != null) {
             enemies.clear();
@@ -127,11 +128,11 @@ public class SkyWarsModule extends Module {
     }
 
     public static void onSetback() {
-        if (System.currentTimeMillis() - pearlAt < 7000L) {
+        if (!pearlTimer.passed(7000L)) {
             addGhost(mc().thePlayer);
-            countdownAt = System.currentTimeMillis();
+            countdownTimer.reset();
         }
-        pearlAt = 0L;
+        pearlTimer.clear();
     }
 
     @SubscribeEvent
@@ -145,12 +146,12 @@ public class SkyWarsModule extends Module {
                 InfoHud.add(line);
             }
         }
-        if (countdownAt != 0L) {
+        if (countdownTimer.get() != 0L) {
             long now = System.currentTimeMillis();
-            long elapsed = now - countdownAt;
+            long elapsed = countdownTimer.elapsed();
             long left = 3000L - elapsed;
             if (left <= 0L) {
-                countdownAt = 0L;
+                countdownTimer.clear();
                 return;
             }
             int alpha = elapsed < 125L ? (int) ((float) elapsed / 125.0f * 240.0f) : (left < 125L ? (int) ((float) left / 125.0f * 240.0f) : 240);
@@ -212,7 +213,7 @@ public class SkyWarsModule extends Module {
     @Override
     public void onPearlThrown(ItemStack stack) {
         if (timeWarpPearl.isToggled() && stack.getDisplayName().startsWith(TIME_WARP)) {
-            pearlAt = System.currentTimeMillis();
+            pearlTimer.reset();
         }
     }
 

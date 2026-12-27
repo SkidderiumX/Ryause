@@ -43,8 +43,8 @@ public final class RotationManager {
             new Provider("Freecam", false, RotationSource.FREECAM),
             new Provider("Jump Reset", true, RotationSource.JUMPRESET), // u20+ "Aim jump"
             new Provider("AutoBlockin", true, RotationSource.AUTOBLOCKIN),
-            new Provider("Clutch Test", true, RotationSource.CLUTCHTEST),
-            new Provider("Scaffold", false, RotationSource.SCAFFOLD),
+            new Provider("Clutch", true, RotationSource.CLUTCHTEST),
+            new Provider("Scaffold", true, RotationSource.SCAFFOLD),
             new Provider("Long Jump", false, RotationSource.LONGJUMP),
             new Provider("AutoLadder", false, RotationSource.AUTOLADDER),
             new Provider("Water Bucket", true, RotationSource.WATERBUCKET),
@@ -123,7 +123,9 @@ public final class RotationManager {
     }
 
     private static Module scaffold() {
-        Module m = ModuleManager.get("Scaffold");
+        // Typed instance access (set in ScaffoldModule's constructor) instead of a
+        // string map lookup on every head-render/body update.
+        Module m = omg.depchaivl.ryause.module.scaffold.ScaffoldModule.instance;
         return m != null && m.isScaffolding() ? m : null;
     }
 

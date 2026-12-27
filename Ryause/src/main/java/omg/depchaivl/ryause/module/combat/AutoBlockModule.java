@@ -13,6 +13,7 @@ import omg.depchaivl.ryause.util.KeyUtils;
 import omg.depchaivl.ryause.util.MathUtils;
 import omg.depchaivl.ryause.util.PacketQueue;
 import omg.depchaivl.ryause.util.PlayerUtils;
+import omg.depchaivl.ryause.util.TimerUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -35,7 +36,7 @@ public class AutoBlockModule extends Module {
     private static int holdTicks, cooldownTicks;
     private static boolean hadSword;
     private static boolean lagging;
-    private static long lagUntil;
+    private static final TimerUtils lagTimer = new TimerUtils();
     private static boolean startLag, flush;
     private static int lagAccumulator;
     private static double rangeValue, rangeSq;
@@ -120,7 +121,7 @@ public class AutoBlockModule extends Module {
                 lagging = true;
                 PacketQueue.open();
             }
-            lagUntil = System.currentTimeMillis() + (long) (int) lagDuration.getInput();
+            lagTimer.reset((long) (int) lagDuration.getInput());
         }
         boolean right = Mouse.isButtonDown(1);
         boolean sword = PlayerUtils.holdingSword();
@@ -166,7 +167,7 @@ public class AutoBlockModule extends Module {
         if (!lagging || e.phase == TickEvent.Phase.START) {
             return;
         }
-        if (System.currentTimeMillis() >= lagUntil) {
+        if (lagTimer.due()) {
             stopLag();
         }
     }
