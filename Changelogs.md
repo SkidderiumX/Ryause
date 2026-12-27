@@ -6,6 +6,12 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
 ## 2026-12-26
 
+### Workspace
+- Added `serve.py` (workspace root): serves the Official Site on
+  http://127.0.0.1:3000 by default (`python serve.py`), `docs` shortcut for
+  Ryause Docs, `--dir`/`--host`/port overrides, stdlib-only threaded server
+  with clean logging. Verified 200s for index/login/auth.js/style.css.
+
 ### Ryause Docs (`main`)
 - Every module card now includes **Purpose**, **How to use** and
   **Recommended settings** (category templates + hand-written specifics for

@@ -119,7 +119,9 @@ Plain static HTML/CSS/JS, no build step, GitHub Pages from `main`.
   (`https://lqkokegmgwtfilscrjay.supabase.co/auth/v1/callback`), not the site.
 - Download button points at the GitHub release jar — **do not change it**.
 
-Verify: serve locally (`python -m http.server`), check console; pushing to
+Verify: serve locally with the workspace-root helper
+(`python serve.py` → Official Site on http://127.0.0.1:3000, `python serve.py docs`
+for the docs site, `--dir PATH` arbitrary), check console; pushing to
 `main` deploys immediately.
 
 ### 2.3 `Ryause Official Profile/` — official profiles
