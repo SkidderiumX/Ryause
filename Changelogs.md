@@ -6,6 +6,16 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
 ## 2026-12-28
 
+### Ryause-Versions (`main`, pushed `296b39b`)
+- Synced to current builds: published GitHub releases `release-122826+1` and
+  `beta-122826+1` (fresh beta build via `Buildbeta.bat`) and pointed both
+  manifests' `latest` at them (`versions[]` keeps the Dec 20 entries).
+  Java launcher (manifest `latest`) and Rust GPUI launcher (releases API by
+  tag) now see the same newest build; verified live — manifest SHA-256s match
+  the release asset digests and URLs. README documents the dual sync.
+  (Launcher read: Java `Manifest`/`Config`/`Launch` + Rust `versions.rs`/
+  `config.rs`/`launch.rs` payload paths.)
+
 ### Ryause client (`Apple`, local)
 - Animations: added Miau's Stella, Shred and 1.7B modes (their own transform/
   block-pose sequences in `MixinItemRenderer`), removed the Syuto VANILLA mode
