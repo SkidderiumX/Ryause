@@ -91,14 +91,14 @@ Notable modules: **Backtrack** (tri-mode Miau port, `module/backtrack`, formerly
 BacktrackTest), **Scaffold** (`module/scaffold` switcher: Classic = original
 Scaffold+Snap, Modern = raven-bS port with fake rotations + editable block-count
 position), **Clutch** (`module/clutch` switcher: Classic enables Scaffold on
-falls, Modern = Breeze port), **Animations Test** (`module/render`, OpenExpo
-port: global offset/rotation/scale at render start, BLOCK/EAT/BOW redirects in
-`MixinItemRenderer`, swing-speed formula in `MixinEntityLivingBase`; later
-gained Syuto's 16 modes appended after the Expo modes via the shared
-`clickgui$syutoSequence` helper. BLOCK animations use the player's real swing
-progress, not the vanilla BLOCK branch's constant `0.0f` second arg.
-Animations Test 2 (standalone Syuto port) was removed once its modes merged
-into Animations Test.)
+falls, Modern = Breeze port), **Animations** (`module/render`, formerly
+Animations Test; OpenExpo port: global offset/rotation/scale at render start,
+BLOCK/EAT/BOW redirects in `MixinItemRenderer`, swing-speed formula in
+`MixinEntityLivingBase`; later gained Syuto's modes (minus VANILLA) via the
+shared `clickgui$syutoSequence` helper and Miau's Stella/Shred/1.7B. BLOCK
+animations use the player's real swing progress, not the vanilla BLOCK
+branch's constant `0.0f` second arg. Animations Test 2 (standalone Syuto
+port) was removed once its modes merged in.)
 
 Build: `Ryause\Build.bat` (= `gradlew build`), `Ryause\Buildbeta.bat`
 (`gradlew buildBeta`). Outputs: `build/libs/clickgui-1.0.0-dev.jar` (dev),

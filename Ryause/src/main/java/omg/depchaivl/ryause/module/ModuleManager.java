@@ -159,7 +159,8 @@ public final class ModuleManager {
             case "AutoSwap": return new omg.depchaivl.ryause.module.player.AutoSwapModule(key);
             case "FastPlace": return new omg.depchaivl.ryause.module.player.FastPlaceModule(key);
             case "Scaffold": return new omg.depchaivl.ryause.module.scaffold.ScaffoldModule(key);
-            case "Animations Test": return new omg.depchaivl.ryause.module.render.AnimationsTestModule(key);
+            case "Animations": return new omg.depchaivl.ryause.module.render.AnimationsTestModule(key);
+            case "Animations Test": return new omg.depchaivl.ryause.module.render.AnimationsTestModule(key); // old-profile alias
             case "Tower": return new omg.depchaivl.ryause.module.player.TowerModule(key);
             case "Reach": return new omg.depchaivl.ryause.module.combat.ReachModule(key);
             case "Hitbox": return new omg.depchaivl.ryause.module.combat.HitboxModule(key);

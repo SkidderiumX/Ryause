@@ -17,23 +17,27 @@ import omg.depchaivl.ryause.module.setting.SliderSetting;
  * and bowing alike), the BLOCK case is replaced per-mode, EAT/BOW use their own transforms,
  * and swing speed goes through {@code getArmSwingAnimationEnd}. The same behaviour is wired
  * here through {@code MixinItemRenderer} redirects/injects and a
- * {@code MixinEntityLivingBase} swing-end inject.
+ * {@code MixinEntityLivingBase} swing-end inject. Later modes appended the
+ * Syuto-only sequences (shared {@code clickgui$syutoSequence} helper) and
+ * Miau's Stella/Shred/1.7B. Renamed from "Animations Test" to "Animations".
  */
 public class AnimationsTestModule extends Module {
     /** Expo ModeSetting order: NONE, 1.7, SMOOTH, SPIN, STAB, SWONG, WOOD, SIGMA, RHYS, CHILL, EXHIBITION, KOMOREBI, ALLAH.
-     *  Appended after those (indices unchanged for saved settings): the Syuto
-     *  modes Expo never had — VANILLA, ETB, DORTWARE, PLAIN, AVATAR, SWANG, SWANK, STYLES, NUDGE,
-     *  PUNCH, JIGSAW, ROTATE, LUCKY, WIZZARD, LENNOX, SLIDE. */
+     *  Appended after those: Syuto modes Expo never had — ETB, DORTWARE, PLAIN, AVATAR, SWANG,
+     *  SWANK, STYLES, NUDGE, PUNCH, JIGSAW, ROTATE, LUCKY, WIZZARD, LENNOX, SLIDE — then Miau's
+     *  Stella, Shred and 1.7B. (Syuto VANILLA was removed; indices after it shift by one.) */
     public enum Mode {
         NONE, MODE_1_7, SMOOTH, SPIN, STAB, SWONG, WOOD, SIGMA, RHYS, CHILL, EXHIBITION, KOMOREBI, ALLAH,
-        VANILLA, ETB, DORTWARE, PLAIN, AVATAR, SWANG, SWANK, STYLES, NUDGE, PUNCH, JIGSAW, ROTATE, LUCKY, WIZZARD, LENNOX, SLIDE
+        ETB, DORTWARE, PLAIN, AVATAR, SWANG, SWANK, STYLES, NUDGE, PUNCH, JIGSAW, ROTATE, LUCKY, WIZZARD, LENNOX, SLIDE,
+        STELLA, SHRED, MODE_1_7B
     }
 
     private static final String[] MODE_NAMES = {
             "NONE", "1.7", "SMOOTH", "SPIN", "STAB", "SWONG", "WOOD",
             "SIGMA", "RHYS", "CHILL", "EXHIBITION", "KOMOREBI", "ALLAH",
-            "VANILLA", "ETB", "DORTWARE", "PLAIN", "AVATAR", "SWANG", "SWANK",
-            "STYLES", "NUDGE", "PUNCH", "JIGSAW", "ROTATE", "LUCKY", "WIZZARD", "LENNOX", "SLIDE"
+            "ETB", "DORTWARE", "PLAIN", "AVATAR", "SWANG", "SWANK",
+            "STYLES", "NUDGE", "PUNCH", "JIGSAW", "ROTATE", "LUCKY", "WIZZARD", "LENNOX", "SLIDE",
+            "Stella", "Shred", "1.7B"
     };
 
     public static AnimationsTestModule instance;
@@ -44,7 +48,7 @@ public class AnimationsTestModule extends Module {
     public static ButtonSetting noRotationsEffectSetting, noEquipResetSetting;
 
     public AnimationsTestModule(int key) {
-        super("Animations Test", Category.render, key);
+        super("Animations", Category.render, key);
         this.lite = true;
         instance = this;
         this.registerSetting(modeSetting = new SliderSetting("Mode", "", "", 0, 0, MODE_NAMES.length - 1, 1, MODE_NAMES, null));

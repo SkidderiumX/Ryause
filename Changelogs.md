@@ -4,6 +4,15 @@ Workspace changelog, newest first. One dated entry per repo touched in a task:
 what changed and why, with commit hashes. (The big Dec 1–19 history dump lives
 in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
+## 2026-12-28
+
+### Ryause client (`Apple`, local)
+- Animations: added Miau's Stella, Shred and 1.7B modes (their own transform/
+  block-pose sequences in `MixinItemRenderer`), removed the Syuto VANILLA mode
+  (saved mode indices after it shift down by one), and renamed the module
+  **Animations Test → Animations** (factory alias kept for old profiles).
+  Rebuilt + installed `Ryause-122826+1.jar`.
+
 ## 2026-12-27
 
 ### Ryause client (`Apple`, local)

@@ -143,6 +143,27 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
                 (float) (y + mod.offsetY() / 100.0f), (float) (z + mod.offsetZ() / 100.0f));
     }
 
+    /** Miau's own first-person transform (their static replacement, incl. the 0.4 scale). */
+    private void clickgui$miauTransform(float equipProgress, float swingProgress) {
+        GlStateManager.translate(0.56f, -0.52f, -0.72f);
+        GlStateManager.translate(0.0f, equipProgress * -0.6f, 0.0f);
+        GlStateManager.rotate(45.0f, 0.0f, 1.0f, 0.0f);
+        float f = MathHelper.sin(swingProgress * swingProgress * (float) Math.PI);
+        float f1 = MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI);
+        GlStateManager.rotate(f * -20.0f, 0.0f, 1.0f, 0.0f);
+        GlStateManager.rotate(f1 * -20.0f, 0.0f, 0.0f, 1.0f);
+        GlStateManager.rotate(f1 * -80.0f, 1.0f, 0.0f, 0.0f);
+        GlStateManager.scale(0.4f, 0.4f, 0.4f);
+    }
+
+    /** Miau's own block pose (their static replacement for doBlockTransformations). */
+    private void clickgui$miauDoBlock() {
+        GlStateManager.translate(-0.5f, 0.2f, 0.0f);
+        GlStateManager.rotate(30.0f, 0.0f, 1.0f, 0.0f);
+        GlStateManager.rotate(-80.0f, 1.0f, 0.0f, 0.0f);
+        GlStateManager.rotate(60.0f, 0.0f, 1.0f, 0.0f);
+    }
+
     /**
      * Syuto sequences for the Animations Test modes appended from Syuto's mod: each runs in
      * place of the vanilla transform; the caller then applies the vanilla block pose, exactly
@@ -153,10 +174,6 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
         float sqrtSwing = MathHelper.sqrt_float(swingProgress);
         float sine1 = MathHelper.sin(swingProgress * swingProgress * (float) Math.PI);
         switch (mode) {
-            case VANILLA:
-                GlStateManager.translate(0.0f, 0.05f, -0.1f);
-                this.transformFirstPersonItem(f, swingProgress);
-                break;
             case PLAIN:
                 GlStateManager.translate(0.0f, 0.05f, 0.0f);
                 this.transformFirstPersonItem(f, 0.0f);
@@ -383,10 +400,6 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
                 break;
             // Syuto modes appended to Animations Test (see AnimationsTestModule.Mode):
             // Syuto sequence, then the vanilla block pose as in the source mod.
-            case VANILLA:
-                clickgui$syutoSequence(AnimationsTestModule.Mode.VANILLA, f, swingProgress);
-                this.doBlockTransformations();
-                break;
             case ETB:
                 clickgui$syutoSequence(AnimationsTestModule.Mode.ETB, f, swingProgress);
                 this.doBlockTransformations();
@@ -446,6 +459,29 @@ public abstract class MixinItemRenderer implements IMixinItemRenderer {
             case SLIDE:
                 clickgui$syutoSequence(AnimationsTestModule.Mode.SLIDE, f, swingProgress);
                 this.doBlockTransformations();
+                break;
+            // Miau modes (idle.miau Animations): their own transform/block pose, no vanilla doBlock.
+            case STELLA:
+                clickgui$miauTransform(-0.1f, swingProgress);
+                GlStateManager.translate(-0.5f, 0.4f, -0.2f);
+                GlStateManager.rotate(32.0f, 0.0f, 1.0f, 0.0f);
+                GlStateManager.rotate(-70.0f, 1.0f, 0.0f, 0.0f);
+                GlStateManager.rotate(40.0f, 0.0f, 1.0f, 0.0f);
+                break;
+            case SHRED: {
+                clickgui$miauTransform(f / 2.0f, swingProgress);
+                float swingSin = MathHelper.sin(swingProgress * swingProgress * (float) Math.PI);
+                GlStateManager.rotate(swingSin * 15.0f, -swingSin, 0.0f, 9.0f);
+                GlStateManager.rotate(swingSin * 40.0f, 1.0f, -swingSin * 0.5f, 0.0f);
+                clickgui$miauDoBlock();
+                float sneakingOffset = Minecraft.getMinecraft().thePlayer != null
+                        && Minecraft.getMinecraft().thePlayer.isSneaking() ? -0.2f : 0.0f;
+                GlStateManager.translate(-0.05f, sneakingOffset, 0.1f);
+                break;
+            }
+            case MODE_1_7B:
+                clickgui$miauTransform(f, swingProgress);
+                clickgui$miauDoBlock();
                 break;
             default:
                 this.transformFirstPersonItem(f, swingProgress);

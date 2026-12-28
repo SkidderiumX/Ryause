@@ -4342,7 +4342,7 @@
   ]
  }, {
   "cls": "RAN",
-  "name": "Animations Test",
+  "name": "Animations",
   "category": "render",
   "enabled": false,
   "noToggle": false,
