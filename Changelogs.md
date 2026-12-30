@@ -6,6 +6,13 @@ in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
 ## 2026-12-28
 
+### Ryause Docs (`main`, pushed `bfb5abf`)
+- Regenerated modules page from current client for the Animations rename
+  (Animations Test → Animations; 31 modes incl. Syuto-minus-VANILLA and
+  Miau Stella/Shred/1.7B) and updated its Purpose/How-to/Recommended text.
+  Generators now use repo-local paths (`tools/docs_modules.json`, gitignored)
+  instead of Temp. Verified live on Pages (116 cards, no "Animations Test").
+
 ### Ryause-Versions (`main`, pushed `296b39b`)
 - Synced to current builds: published GitHub releases `release-122826+1` and
   `beta-122826+1` (fresh beta build via `Buildbeta.bat`) and pointed both

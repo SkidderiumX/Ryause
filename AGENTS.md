@@ -25,7 +25,7 @@ root repo). All repos are AGPL-3.0 (`LICENSE` in each).
 | `Ryause Discord Bot` | `main` @ `13d2148` | github.com/SkidderiumX/Ryause-Discord-Bot | Python discord.py bot (catalogues, uploads, review), live on Railway |
 | `Ryause Launcher` | `main` @ `68360ad` (new local repo, 2026-12-26) | none yet (old Rust repo: github.com/SkidderiumX/Ryause-Launcher) | Java 8 Swing launcher (Release/Beta channels, Forge 1.8.9 + OptiFine, JDK 8 auto-install, Modrinth, skin changer, log console) |
 | `Ryause-Versions` | `main` @ `296b39b` (pushed) | github.com/SkidderiumX/Ryause-Versions | Payload manifests (`release.json`, `beta.json`, latest `122826+1` both channels, 2026-12-28) + GitHub release jars; Java launcher reads manifests, Rust GPUI launcher lists releases by tag — keep both in sync |
-| `Ryause Docs` | `main` @ `7c7a0f2` | github.com/SkidderiumX/Ryause-Docs | Documentation site (modules with purpose/how-to/recommended settings, script API, how-to, FAQ), GitHub Pages; regenerate via `tools/` |
+| `Ryause Docs` | `main` @ `bfb5abf` (pushed) | github.com/SkidderiumX/Ryause-Docs | Documentation site (modules with purpose/how-to/recommended settings, script API, how-to, FAQ), GitHub Pages; regenerate via `tools/` (repo-local paths now) |
 | `Ryause/Ticket/Bot` | submodule @ `93360d6` | github.com/discord-tickets/bot (upstream) | Ticket bot; pointer bumped locally, upstream has no write access |
 
 - **Uncommitted right now:** `Ryause/gui/Watermark.java` + `ClickGui.java`
