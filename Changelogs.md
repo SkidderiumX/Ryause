@@ -4,6 +4,18 @@ Workspace changelog, newest first. One dated entry per repo touched in a task:
 what changed and why, with commit hashes. (The big Dec 1–19 history dump lives
 in `CHANGES-SINCE-2026-12-01.md`; entries from there are summarised below.)
 
+## 2027-01-01
+
+### Ryause-Versions (`main`, pushed `964c1ff` + `525292f`)
+- Built release + beta `010127+1` and published both GitHub releases +
+  manifests, then caught a year-boundary sort bug: the Rust launcher sorts
+  ids numerically, so `010127` ranked below Dec 2026 builds. Republished as
+  **`20270101+1`** (YYYYMMDD ids, same jars/SHA-256s; wrong-id releases
+  deleted) and updated manifests. Rust `versions.rs` sort patched in the
+  launcher working tree (uncommitted, launcher restructure in flight) to
+  expand MMddyy years. Verified: releases-API path newest+digest match;
+  raw manifests propagating via CDN.
+
 ## 2026-12-28
 
 ### Ryause Docs (`main`, pushed `bfb5abf`)
